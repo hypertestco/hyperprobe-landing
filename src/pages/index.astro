@@ -1,17 +1,61 @@
 ---
 export const prerender = true;
+
+const title = 'HyperProbe: AI On-Call Agent for Production Debugging';
+const description = 'AI on-call agent for production debugging. Read-only probes capture live values so teams comparing AI SRE tools get a confirmed root cause without a redeploy.';
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://hyperprobe.co';
+const canonicalURL = new URL('/', siteUrl).toString();
+const ogImage = new URL('/og-image.png', siteUrl).toString();
+
+const faqs = [
+  { q: 'What is HyperProbe?', a: 'HyperProbe is an AI on-call agent for production debugging. It reads your logs and traces when an alert fires. When they do not explain the failure, it places a read-only probe on the suspect line of the running service and captures the exact variable values.' },
+  { q: 'What is production debugging?', a: 'Production debugging means finding the cause of a bug in the live service, with real traffic and real data. HyperProbe does it with read-only probes, so the service keeps running while the team reads the values that explain the failure.' },
+  { q: 'How do you do root cause analysis in production?', a: 'Root cause analysis in production starts with the logs and traces you already have. When they do not show the cause, HyperProbe places a probe on the suspect line, captures the variable values on the next matching request, and checks the diagnosis against those values before it reports a root cause.' },
+  { q: 'How does HyperProbe debug production without a redeploy?', a: 'HyperProbe attaches a probe to code that is already running, so nothing is rebuilt or restarted. You install the SDK once. After that, a coding agent or an engineer can place a probe on any executable line. This technique is called dynamic instrumentation.' },
+  { q: 'Does a probe slow down production?', a: 'A probe is non-blocking, so the request completes on its normal path. HyperProbe measured under 1% CPU overhead at 3,000 requests per second, with about 50MB of memory.' },
+  { q: 'Does HyperProbe replace Datadog or Sentry?', a: 'No, HyperProbe does not replace Datadog or Sentry. It reads their logs and traces on an alert, then adds a probe only where that data does not explain the failure.' },
+  { q: 'How is HyperProbe different from AI SRE tools?', a: 'AI SRE tools reason over the logs, traces, and metrics you already collect. HyperProbe also captures new evidence from the running service, so the root cause is checked against real values from the failing line.' },
+  { q: 'Which languages and coding agents are supported?', a: 'HyperProbe supports Node.js, TypeScript, Java, Kotlin, Python, and Ruby. It works with Cursor, Claude Code, Codex, and opencode through its MCP server, and with VS Code through an extension. Go support is planned.' },
+  { q: 'Can I debug production from Claude Code or Cursor?', a: 'Yes. HyperProbe ships an MCP server that works with Claude Code, Cursor, Codex, and opencode. Paste the install prompt into your agent, then ask it about a live bug. The agent places the probe and reads the captured values in the same chat.' },
+  { q: 'Does captured data leave our network?', a: 'On managed cloud, captured values are sent to HyperProbe after PII is redacted inside your service. With self-hosted or private VPC, no captured value leaves your network.' },
+  { q: 'Does HyperProbe fix the bug automatically?', a: 'No. HyperProbe confirms the root cause and suggests a fix. An engineer reviews the change and commits it.' },
+  { q: 'How long does setup take?', a: 'Setup takes about 15 minutes for one service. You paste one prompt into your coding agent. The agent installs the SDK, turns on source maps, and registers the MCP server.' },
+  { q: 'How much does HyperProbe cost?', a: 'HyperProbe is free for 1 service. Professional costs $99 per service per month, or $79 billed annually, with a 3 service minimum. Pricing is per service, never per engineer.' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyperProbe — Debug Production Without Redeploying</title>
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonicalURL}>
+<meta property="og:type" content="website">
+<meta property="og:url" content={canonicalURL}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={ogImage}>
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:title" content={title}>
+<meta property="twitter:description" content={description}>
+<meta property="twitter:image" content={ogImage}>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,17 +63,22 @@ export const prerender = true;
     --bg: #0A0A0A;
     --surface: #151515;
     --surface-2: #1C1B19;
+    --term: #1C1814;
+    --term-border: #2C2620;
     --border: #39342F;
     --text: #F5F0E8;
     --muted: #B8AEA5;
     --subtle: #968C84;
     --coral: #E8683A;
+    --coral-light: #E87A4A;
     --coral-dim: #C4521F;
     --green: #58B77C;
+    --green-code: #4DAA75;
     --red: #D46B6B;
     --mono: 'JetBrains Mono', monospace;
     --serif: 'DM Serif Display', serif;
     --sans: 'Inter', sans-serif;
+    --gutter: clamp(20px, 4vw, 48px);
   }
 
   html { scroll-behavior: smooth; }
@@ -43,7 +92,12 @@ export const prerender = true;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* NAV — dark for hero */
+  a { color: var(--coral); text-decoration: none; }
+  a:hover { color: var(--coral-light); }
+  em { font-style: italic; color: var(--coral); }
+  .mono { font-family: var(--mono); }
+
+  /* NAV */
   nav {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -51,153 +105,132 @@ export const prerender = true;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 48px;
+    gap: 12px 32px;
+    padding: 14px var(--gutter);
     background: rgba(10,10,10,0.92);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(255,255,255,0.08);
   }
 
-  .nav-logo {
-    font-family: var(--sans);
-    font-weight: 700;
+  .logo {
+    display: flex;
+    align-items: center;
     font-size: 15px;
-    letter-spacing: 0.08em;
-    color: #F0EBE3;
-    text-transform: uppercase;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-  }
-
-  .nav-logo span { color: #F0EBE3; }
-
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-  }
-
-  .nav-links a {
-    font-size: 13px;
-    color: var(--subtle);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .nav-links a:hover { color: #F5F0E8; }
-
-  .yc-badge {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 11px;
-    color: var(--subtle);
-    font-weight: 500;
-    letter-spacing: 0.05em;
-  }
-
-  .yc-mark {
-    background: #E8601C;
-    color: white;
     font-weight: 700;
-    font-size: 11px;
-    width: 20px; height: 20px;
-    border-radius: 3px;
-    display: flex; align-items: center; justify-content: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #F0EBE3;
   }
+
+  .logo svg { margin-right: 10px; flex-shrink: 0; }
+  .logo:hover { color: #F0EBE3; }
+
+  .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; font-size: 13px; }
+  .nav-links a { color: var(--subtle); padding: 12px 0; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-actions { display: flex; align-items: center; gap: 16px; }
+
+  .nav-book { color: var(--muted); font-size: 13px; font-weight: 500; padding: 12px 0; transition: color 0.2s; }
+  .nav-book:hover { color: #F0EBE3; }
 
   .nav-cta {
     background: var(--text);
-    color: #0A0A0A;
-    border: none;
-    padding: 9px 20px;
-    border-radius: 4px;
+    color: var(--bg);
     font-size: 13px;
     font-weight: 600;
-    cursor: pointer;
-    font-family: var(--sans);
-    transition: background 0.2s;
-    text-decoration: none;
     letter-spacing: 0.03em;
+    border-radius: 4px;
+    padding: 12px 20px;
   }
 
-  .nav-cta:hover { background: #F5F0E8; }
+  .nav-cta:hover { color: var(--bg); background: #FFFFFF; }
 
-  .nav-book {
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: color 0.2s;
+  .yc-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    background: #E8601C;
+    color: #FFFFFF;
+    border-radius: 3px;
     font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
   }
 
-  .nav-book:hover { color: #F0EBE3; }
+  /* BUTTONS */
+  .btn-primary {
+    display: inline-block;
+    background: var(--coral);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-radius: 4px;
+    padding: 13px 26px;
+    transition: background 0.2s;
+  }
 
-  /* HERO — dark */
+  .btn-primary:hover { background: var(--coral-dim); color: #FFFFFF; }
+
+  .btn-secondary {
+    display: inline-block;
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 12px 24px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--coral); color: var(--coral); }
+
+  .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+  /* HERO */
   .hero {
-    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 120px 48px 100px;
     text-align: center;
-    position: relative;
-    background: #0A0A0A;
-    overflow: hidden;
+    padding: 160px var(--gutter) 72px;
+    background-color: var(--bg);
+    background-image: repeating-conic-gradient(from 180deg at 50% 110%, transparent 0deg 5.5deg, rgba(196,98,45,0.18) 6deg, transparent 6.5deg);
   }
-
-  /* Radiating lines from bottom center */
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      repeating-conic-gradient(
-        from 180deg at 50% 110%,
-        transparent 0deg,
-        transparent 5.5deg,
-        rgba(196,98,45,0.18) 6deg,
-        transparent 6.5deg
-      );
-    pointer-events: none;
-  }
-
-  /* No fade needed — next section is also dark */
-  .hero::after { display: none; }
 
   .hero-eyebrow {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-bottom: 32px;
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.12em;
-    color: var(--subtle);
     text-transform: uppercase;
-    margin-bottom: 32px;
-    position: relative;
-    z-index: 1;
+    color: var(--subtle);
   }
 
   .hero-eyebrow .yc-mark { width: 18px; height: 18px; font-size: 10px; }
 
-  /* ALERT WIDGET */
   .hero-alert {
-    background: #141414;
-    border: 1px solid #2C2620;
-    border-radius: 8px;
-    padding: 14px 20px;
-    margin-bottom: 44px;
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 16px;
+    gap: 10px 16px;
+    margin-bottom: 44px;
+    padding: 14px 20px;
+    background: #141414;
+    border: 1px solid var(--term-border);
+    border-radius: 8px;
     font-family: var(--mono);
     font-size: 12px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.4);
-    position: relative;
-    z-index: 1;
   }
 
   .alert-dot {
@@ -206,7 +239,6 @@ export const prerender = true;
     background: #E03B3B;
     flex-shrink: 0;
     animation: pulse 1.4s ease-in-out infinite;
-    box-shadow: 0 0 0 0 rgba(224,59,59,0.4);
   }
 
   @keyframes pulse {
@@ -215,159 +247,83 @@ export const prerender = true;
     100% { box-shadow: 0 0 0 0 rgba(224,59,59,0); }
   }
 
-  .alert-text {
-    color: #C8C0B4;
-    font-size: 12px;
-  }
-
-  .alert-text .alert-time { color: var(--subtle); }
-  .alert-text .alert-service { color: #F5F0E8; font-weight: 500; }
-  .alert-text .alert-count { color: #E03B3B; font-weight: 500; }
+  .alert-text { color: var(--subtle); }
+  .alert-service { color: var(--text); font-weight: 500; }
+  .alert-count { color: #F06A6A; font-weight: 500; }
 
   .alert-badge {
+    color: #F06A6A;
     background: rgba(224,59,59,0.15);
-    color: #E03B3B;
+    border: 1px solid rgba(224,59,59,0.3);
+    border-radius: 3px;
+    padding: 3px 8px;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.08em;
-    padding: 3px 8px;
-    border-radius: 3px;
-    border: 1px solid rgba(224,59,59,0.3);
-    flex-shrink: 0;
   }
 
   .hero h1 {
     font-family: var(--serif);
-    font-size: clamp(40px, 5.5vw, 74px);
     font-weight: 400;
+    font-size: clamp(38px, 5.2vw, 70px);
     line-height: 1.08;
     letter-spacing: -0.02em;
-    max-width: 860px;
+    max-width: 900px;
     margin-bottom: 24px;
-    color: #F5F0E8;
-    position: relative;
-    z-index: 1;
   }
-
-  .hero h1 em { font-style: italic; color: var(--coral); }
 
   .hero-sub {
-    font-size: clamp(15px, 1.7vw, 18px);
     color: var(--muted);
-    max-width: 540px;
+    font-size: clamp(15px, 1.7vw, 18px);
     line-height: 1.72;
+    max-width: 620px;
     margin-bottom: 14px;
-    font-weight: 400;
-    position: relative;
-    z-index: 1;
   }
 
-  .hero-proof {
-    color: var(--coral);
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.02em;
-    margin-bottom: 32px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .hero-ctas {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 32px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .btn-primary {
-    background: var(--coral);
-    color: white;
-    border: none;
-    padding: 13px 26px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: var(--sans);
-    transition: background 0.2s;
-    text-decoration: none;
-    display: inline-block;
-    letter-spacing: 0.02em;
-  }
-
-  .btn-primary:hover { background: var(--coral-dim); }
-
-  .btn-secondary {
-    background: transparent;
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 12px 24px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: var(--sans);
-    transition: border-color 0.2s, color 0.2s;
-    text-decoration: none;
-    display: inline-block;
-  }
-
-  .btn-secondary:hover { border-color: var(--coral); color: var(--coral); }
-
-  .hero-stack {
-    font-size: 12px;
-    color: var(--subtle);
-    font-family: var(--mono);
-    letter-spacing: 0.03em;
-    position: relative;
-    z-index: 2;
-    margin-bottom: 60px;
-  }
+  .hero-proof { color: var(--coral); font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; margin-bottom: 32px; }
+  .hero .btn-row { margin-bottom: 28px; }
+  .hero-meta { color: var(--subtle); font-family: var(--mono); font-size: 12px; letter-spacing: 0.03em; }
+  .hero-meta + .hero-meta { margin-top: 8px; }
 
   /* SECTIONS */
   section {
-    padding: 88px 48px;
     max-width: 1100px;
     margin: 0 auto;
+    padding: 88px var(--gutter);
   }
 
   .section-divider { border-top: 1px solid var(--border); }
+  .centered { text-align: center; }
+
+  .band { background: var(--surface); border-top: 1px solid var(--border); }
+  .band-proof { border-bottom: 1px solid var(--border); }
+  .band-proof section { padding-top: 72px; padding-bottom: 72px; }
 
   .eyebrow {
+    display: block;
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.14em;
     color: var(--coral);
     text-transform: uppercase;
     margin-bottom: 14px;
-    display: block;
   }
 
-  /* FEARS */
-  .fears-wrap {
-    padding: 0 48px 88px;
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-
-  .fears-header { margin-bottom: 36px; }
-
-  .fears-header h2 {
+  h2 {
     font-family: var(--serif);
-    font-size: clamp(24px, 3vw, 38px);
     font-weight: 400;
-    margin-bottom: 6px;
+    font-size: clamp(26px, 3.2vw, 40px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
   }
 
-  .fears-header p { font-size: 15px; color: var(--muted); }
+  h2.h2-lg { font-size: clamp(28px, 3.8vw, 48px); margin: 0 auto 20px; }
 
-  .fears-grid {
+  .section-sub { color: var(--muted); font-size: 15px; max-width: 580px; margin-bottom: 40px; }
+
+  .grid-cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
     gap: 1px;
     background: var(--border);
     border: 1px solid var(--border);
@@ -375,823 +331,442 @@ export const prerender = true;
     overflow: hidden;
   }
 
-  .fear-card {
-    background: var(--surface);
-    padding: 36px 30px;
+  .cols-220 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .cols-270 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .cols-280 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .cols-300 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+  .card { background: var(--surface); padding: 28px 26px; }
+  .card h3, .card h4 { font-size: 14px; font-weight: 600; line-height: 1.45; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  .check { color: var(--coral); }
+
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; font-weight: 500; }
+  .link-row a { padding: 12px 0; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 10px;
   }
 
-  .fear-num {
+  .label {
+    display: block;
     font-family: var(--mono);
     font-size: 11px;
-    color: var(--coral);
-    letter-spacing: 0.1em;
-    margin-bottom: 14px;
-    display: block;
-  }
-
-  .fear-card h3 {
-    font-family: var(--serif);
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 1.25;
-    margin-bottom: 12px;
-  }
-
-  .fear-card p { font-size: 14px; color: var(--muted); line-height: 1.75; }
-  .fear-card p strong { color: var(--text); font-weight: 500; }
-
-  .fear-consequence {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-    font-size: 13px;
-    color: var(--red);
-    font-style: italic;
-  }
-
-  /* WHAT IT IS */
-  .what-it-is { text-align: center; }
-
-  .what-it-is h2 {
-    font-family: var(--serif);
-    font-size: clamp(26px, 3.8vw, 48px);
-    font-weight: 400;
-    line-height: 1.18;
-    max-width: 880px;
-    margin: 0 auto 20px;
-  }
-
-  .what-it-is h2 em { font-style: italic; color: var(--coral); }
-
-  .what-it-is p {
-    font-size: 16px;
-    color: var(--muted);
-    max-width: 520px;
-    margin: 0 auto 32px;
-    line-height: 1.72;
-  }
-
-  .probe-callout {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--coral);
-    border-radius: 4px;
-    padding: 18px 22px;
-    max-width: 580px;
-    margin: 0 auto 32px;
-    text-align: left;
-  }
-
-  .probe-callout-label {
-    font-family: var(--mono);
-    font-size: 10px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--coral);
-    margin-bottom: 8px;
-    display: block;
+    color: var(--subtle);
   }
 
-  .probe-callout p {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.7;
-    margin: 0;
-    max-width: none;
-  }
+  /* PROOF */
+  .proof-customers { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .proof-launch { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
-  .probe-callout p strong { color: var(--text); }
-
-  .what-it-is-differentiator {
-    font-size: 15px;
-    color: var(--coral);
-    max-width: 520px;
-    margin: 0 auto;
-    font-style: italic;
-    text-align: center;
-  }
-
-  .what-it-is-ctas {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  /* HOW IT WORKS */
-  .how-it-works h2 {
-    font-family: var(--serif);
-    font-size: clamp(24px, 3.2vw, 40px);
-    font-weight: 400;
-    margin-bottom: 48px;
-  }
-
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    position: relative;
-    margin-bottom: 44px;
-    gap: 0;
-  }
-
-  .steps::before {
-    content: '';
-    position: absolute;
-    top: 24px; left: 10%; right: 10%;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .step {
+  .proof-card {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0 12px;
-    position: relative;
+    gap: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
   }
 
+  .proof-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .proof-head img { display: block; width: auto; }
+  .proof-stat { font-family: var(--serif); color: var(--coral); font-size: 40px; line-height: 1.05; margin-bottom: 8px; }
+  .proof-stat-note { color: var(--muted); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+  .proof-quote { font-size: 15px; font-style: italic; line-height: 1.75; border-top: 1px solid var(--border); padding-top: 20px; }
+  .proof-author { margin-top: auto; }
+  .proof-name { font-size: 14px; font-weight: 600; }
+  .proof-role { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+  .proof-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    color: var(--subtle);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .proof-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .launch-card { gap: 16px; padding: 26px; }
+  .launch-head { display: flex; align-items: center; gap: 12px; }
+  .launch-head img { display: block; height: 30px; width: auto; }
+  .launch-head .yc-logo { width: 30px; flex-shrink: 0; }
+  .launch-meta { color: var(--subtle); font-family: var(--mono); font-size: 11px; margin-left: auto; text-align: right; }
+  .launch-org { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .launch-org-note { color: var(--subtle); font-family: var(--mono); font-size: 11px; }
+  .launch-title { font-family: var(--serif); font-size: 26px; line-height: 1.15; }
+  .launch-quote { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .launch-source { color: var(--subtle); font-family: var(--mono); font-size: 12px; }
+  .launch-link { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+
+  /* PROBLEM */
+  .problem-card { padding: 36px 30px; }
+  .problem-num { display: block; color: var(--coral); font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; margin-bottom: 14px; }
+  .card.problem-card h3 { font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.25; margin-bottom: 12px; }
+  .card.problem-card p { font-size: 14px; line-height: 1.75; }
+
+  /* WHAT IT IS */
+  .what-it-is h2 { max-width: 860px; }
+  .what-it-is-lede { color: var(--muted); font-size: 16px; line-height: 1.72; max-width: 640px; margin: 0 auto 20px; }
+  .what-it-is-diff { color: var(--coral); font-size: 15px; font-style: italic; max-width: 560px; margin: 0 auto; }
+  .metrics { max-width: 780px; margin: 36px auto; }
+  .metric { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .metric-before { font-family: var(--serif); color: var(--muted); font-size: 22px; text-decoration: line-through 2px rgba(232,104,58,0.65); }
+  .metric-arrow { color: var(--subtle); font-size: 14px; }
+  .metric-after { font-family: var(--serif); color: var(--coral); font-size: 28px; }
+  .metric-label { color: var(--muted); font-family: var(--mono); font-size: 13px; margin-top: 4px; }
+
+  /* HOW IT WORKS */
+  .how h2 { margin-bottom: 48px; }
+
+  .steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 28px 0;
+    margin-bottom: 40px;
+  }
+
+  .steps::before { content: ''; position: absolute; top: 24px; left: 10%; right: 10%; height: 1px; background: var(--border); }
+
+  .step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 12px; }
+
   .step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 48px; height: 48px;
+    margin-bottom: 16px;
     border-radius: 50%;
     background: var(--bg);
     border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 16px;
-    position: relative;
-    z-index: 1;
   }
 
-  .step.active .step-num {
-    background: var(--coral);
-    border-color: var(--coral);
-    color: white;
-    font-weight: 600;
-  }
-
-  .step-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text);
-    margin-bottom: 8px;
-  }
-
+  .step-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .step-desc { color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .step.active .step-num { background: var(--coral); border-color: var(--coral); color: #FFFFFF; font-weight: 600; }
   .step.active .step-label { color: var(--coral); }
 
-  .step-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .callout { color: var(--muted); font-size: 13px; border-left: 2px solid var(--coral); padding-left: 16px; max-width: 620px; margin-bottom: 16px; }
+  .callout strong { color: var(--text); }
+  .callout.quiet { border-left-color: var(--border); margin-bottom: 44px; }
 
-  .steps-note {
-    font-size: 13px;
-    color: var(--muted);
-    border-left: 2px solid var(--coral);
-    padding-left: 16px;
-    max-width: 460px;
-    margin-bottom: 44px;
-  }
-
-  .security-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .security-item {
-    background: var(--surface);
-    padding: 24px 26px;
-  }
-
-  .security-item h4 {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .security-item h4::before { content: '✓'; color: var(--coral); }
-
-  .security-item p { font-size: 13px; color: var(--muted); line-height: 1.6; }
-
-  /* INCIDENT TIMELINE (condensed) */
-  .incident h2 {
-    font-family: var(--serif);
-    font-size: clamp(24px, 3.2vw, 40px);
-    font-weight: 400;
-    margin-bottom: 8px;
-  }
-
-  .incident-sub {
-    color: var(--muted);
-    font-size: 15px;
-    margin-bottom: 48px;
-    max-width: 480px;
-  }
-
-  .inc-row {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 32px;
-    padding: 28px 0;
-    border-bottom: 1px solid var(--border);
-    align-items: start;
-  }
-
-  .inc-row:first-child { border-top: 1px solid var(--border); }
-
-  .inc-time {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--muted);
-    padding-top: 2px;
-    line-height: 1.5;
-  }
-
-  .inc-time .inc-timestamp { display: block; color: var(--text); font-weight: 500; }
-
-  .inc-body h3 {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 8px;
-  }
-
-  .inc-body p { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; max-width: 580px; }
-  .inc-body p strong { color: var(--text); font-weight: 500; }
-
+  /* TERMINAL */
   .terminal {
-    background: #1C1814;
-    border: 1px solid #2C2620;
-    border-radius: 6px;
-    padding: 16px 20px;
     font-family: var(--mono);
     font-size: 12px;
     line-height: 1.8;
-    max-width: 560px;
+    color: var(--muted);
+    background: var(--term);
+    border: 1px solid var(--term-border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    max-width: 600px;
     margin-bottom: 12px;
+    overflow-x: auto;
   }
 
-  .t-dim { color: var(--subtle); }
-  .t-red { color: #D46B6B; }
-  .t-coral { color: #E87A4A; }
-  .t-green { color: #4DAA75; }
-  .t-white { color: #F5F0E8; }
   .t-label {
+    display: block;
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--subtle);
+    border-bottom: 1px solid var(--term-border);
     margin-bottom: 8px;
-    display: block;
-    border-bottom: 1px solid #2C2620;
     padding-bottom: 6px;
   }
 
-  .inc-note {
-    font-size: 13px;
-    color: var(--muted);
-    border-left: 2px solid var(--border);
-    padding-left: 12px;
-    font-style: italic;
-    max-width: 480px;
-  }
+  .t-white { color: var(--text); }
+  .t-coral { color: var(--coral-light); }
+  .t-red { color: var(--red); }
+  .t-green { color: var(--green-code); }
+  .t-dim { color: var(--subtle); }
 
-  .inc-note.coral { border-left-color: var(--coral); color: var(--text); font-style: normal; }
+  /* MCP */
+  .mcp-intro { text-align: center; }
 
-  .rca-nums {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    max-width: 500px;
-    margin-top: 16px;
-  }
+  .agent-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 28px; }
 
-  .rca-num {
-    background: var(--surface);
-    padding: 20px 14px;
-    text-align: center;
-  }
-
-  .rca-num .big {
-    font-family: var(--serif);
-    font-size: 28px;
-    color: var(--coral);
-    display: block;
-    line-height: 1;
-    margin-bottom: 5px;
-  }
-
-  .rca-num .lbl { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-
-  /* BEFORE AFTER */
-  .before-after h2 {
-    font-family: var(--serif);
-    font-size: clamp(24px, 3.2vw, 40px);
-    font-weight: 400;
-    margin-bottom: 8px;
-  }
-
-  .ba-sub { color: var(--muted); font-size: 15px; margin-bottom: 40px; max-width: 480px; }
-
-  .ba-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .ba-col { background: var(--surface); padding: 32px; }
-
-  .ba-col-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-    display: flex;
+  .agent-logo {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-  }
-
-  .ba-col-label.before { color: var(--red); }
-  .ba-col-label.after { color: var(--green); }
-
-  .ba-col-label::before {
-    content: '';
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .ba-rows { display: flex; flex-direction: column; gap: 0; }
-
-  .ba-row {
-    display: grid;
-    grid-template-columns: 96px 1fr;
-    gap: 14px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .ba-row:last-child { border-bottom: none; }
-
-  .ba-t { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 1px; }
-
-  .ba-txt { font-size: 13px; color: var(--text); line-height: 1.5; }
-  .ba-txt.muted { color: var(--muted); }
-  .ba-txt.bad { color: var(--red); }
-  .ba-txt.good { color: var(--green); font-weight: 500; }
-
-  /* FOR YOU IF */
-  .for-you {
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    padding: 88px 48px;
-  }
-
-  .for-you-inner { max-width: 1100px; margin: 0 auto; }
-
-  .for-you-inner h2 {
-    font-family: var(--serif);
-    font-size: clamp(24px, 3.2vw, 40px);
-    font-weight: 400;
-    margin-bottom: 6px;
-  }
-
-  .for-you-sub { color: var(--muted); font-size: 15px; margin-bottom: 44px; }
-
-  .for-you-opener {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--coral);
-    border-radius: 4px;
-    padding: 20px 24px;
-    margin-bottom: 36px;
-    max-width: 740px;
-  }
-
-  .for-you-opener p {
-    font-size: 15px;
-    color: var(--text);
-    line-height: 1.7;
-    font-style: italic;
-  }
-
-  .for-you-opener p strong { font-style: normal; color: var(--coral); }
-
-  .for-you-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
-
-  .for-you-item {
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 48px;
-    padding: 30px 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .for-you-item h3 { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.45; }
-
-  .for-you-item p { font-size: 14px; color: var(--muted); line-height: 1.75; }
-  .for-you-item p strong { color: var(--text); font-weight: 500; }
-
-  /* COVERAGE */
-  .coverage h2 {
-    font-family: var(--serif);
-    font-size: clamp(22px, 2.8vw, 36px);
-    font-weight: 400;
-    margin-bottom: 10px;
-  }
-
-  .coverage-sub { color: var(--muted); font-size: 15px; margin-bottom: 36px; max-width: 520px; }
-
-  .coverage-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 20px;
-  }
-
-  .coverage-item {
-    background: var(--surface);
-    padding: 24px 22px;
-  }
-
-  .coverage-item h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-  .coverage-item p { font-size: 13px; color: var(--muted); line-height: 1.6; }
-
-  .coverage-coming {
-    font-size: 13px;
-    color: var(--muted);
-    font-family: var(--mono);
-    padding: 12px 16px;
+    justify-content: center;
+    height: 56px;
+    padding: 0 22px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 4px;
-    display: inline-block;
+    border-radius: 6px;
   }
 
-  .coverage-coming span { color: var(--coral); }
+  .agent-logo img { display: block; width: auto; }
 
-  /* METRICS ROW */
-  .metrics-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin: 36px auto;
-    max-width: 780px;
-  }
-
-  .metric-item {
-    background: var(--surface);
-    padding: 28px 24px;
-    text-align: center;
+  .prompt-box {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 14px 18px;
+    text-align: left;
+    max-width: 860px;
+    margin: 0 auto 20px;
+    padding: 18px 18px 18px 24px;
+    background: var(--term);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
   }
 
-  .metric-val {
-    font-family: var(--serif);
-    font-size: 22px;
-    color: var(--muted);
-    text-decoration: line-through;
-    text-decoration-color: rgba(232, 104, 58, 0.65);
-    text-decoration-thickness: 2px;
+  .prompt-text { flex: 1 1 420px; min-width: 0; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; overflow-wrap: anywhere; }
+
+  .btn-copy {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: var(--coral);
+    color: #FFFFFF;
+    transition: background 0.2s;
   }
 
-  .metric-val.after {
-    font-size: 28px;
-    color: var(--coral);
-    text-decoration: none;
-  }
+  .btn-copy:hover { background: var(--coral-dim); }
 
-  .metric-arrow {
-    font-size: 14px;
+  .mcp-note { color: var(--muted); font-size: 15px; max-width: 620px; margin: 0 auto 8px; }
+  .mcp-meta { color: var(--subtle); font-family: var(--mono); font-size: 12px; margin-bottom: 56px; }
+
+  .mcp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: start; }
+  .mcp-cols h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .mcp-cols > div > p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+  .mcp-cols .terminal { max-width: none; }
+  .mcp-cols .link-row { gap: 8px 24px; }
+
+  .config { background: var(--term); border: 1px solid var(--term-border); border-radius: 6px; overflow: hidden; }
+  .config-tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--term-border); }
+
+  .config-tab {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 44px;
+    padding: 0 16px;
+    cursor: pointer;
+    border: none;
+    border-right: 1px solid var(--term-border);
+    background: transparent;
     color: var(--subtle);
   }
 
-  .metric-label {
-    font-size: 13px;
-    color: var(--muted);
-    font-family: var(--mono);
-    margin-top: 4px;
-  }
+  .config-tab[aria-pressed="true"] { background: var(--term-border); color: var(--text); }
 
-  /* TESTIMONIALS */
-  .testimonials-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 36px;
-    max-width: 780px;
+  .config-copy {
     margin-left: auto;
-    margin-right: auto;
-  }
-
-  .testimonial-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 28px;
-  }
-
-  .testimonial-quote {
-    font-size: 14px;
-    color: var(--text);
-    line-height: 1.75;
-    margin-bottom: 20px;
-    font-style: italic;
-  }
-
-  .testimonial-name {
-    font-size: 13px;
+    border-right: none;
+    border-left: 1px solid var(--term-border);
+    color: var(--coral);
     font-weight: 600;
-    color: var(--text);
+    white-space: nowrap;
   }
 
-  .testimonial-role {
-    font-size: 13px;
+  .config-body { font-family: var(--mono); font-size: 12px; line-height: 1.9; color: var(--muted); padding: 16px 20px; overflow-x: auto; }
+  .config-body .t-label { border-bottom: none; padding-bottom: 0; }
+  .config-line { white-space: nowrap; }
+  .i1 { padding-left: 18px; }
+  .i2 { padding-left: 36px; }
+  .i3 { padding-left: 54px; }
+
+  /* COVERAGE */
+  .coverage .grid-cards { margin-bottom: 20px; }
+
+  .coming {
+    display: inline-block;
     color: var(--muted);
     font-family: var(--mono);
-  }
-
-  /* PRICING STRIP */
-  .pricing-strip { border-top: 1px solid var(--border); }
-
-  .pricing-strip h2 {
-    font-family: var(--serif);
-    font-size: clamp(24px, 3.2vw, 40px);
-    font-weight: 400;
-    margin-bottom: 10px;
-  }
-
-  .pricing-strip-lede {
-    font-size: 15px;
-    color: var(--muted);
-    margin-bottom: 48px;
-    max-width: 520px;
-  }
-
-  .pricing-cols {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 28px;
-  }
-
-  .pricing-col {
+    font-size: 13px;
     background: var(--surface);
-    padding: 32px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .pricing-col-featured {
-    background: var(--bg);
-    border-left: 2px solid var(--coral);
-    border-right: 2px solid var(--coral);
-    position: relative;
-  }
-
-  .pricing-col-badge {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--coral);
-    margin-bottom: 4px;
-  }
-
-  .pricing-col-name {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: 0.02em;
-  }
-
-  .pricing-col-price {
-    font-family: var(--serif);
-    font-size: 36px;
-    color: var(--text);
-    line-height: 1;
-  }
-
-  .price-qualifier {
-    font-family: var(--sans);
-    font-size: 13px;
-    color: var(--muted);
-    font-weight: 400;
-  }
-
-  .pricing-col-note {
-    font-size: 13px;
-    color: var(--muted);
-    font-family: var(--mono);
-    margin-top: -4px;
-  }
-
-  .pricing-col-desc {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.65;
-  }
-
-  .pricing-col-bullets {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    flex: 1;
-  }
-
-  .pricing-col-bullets li {
-    font-size: 13px;
-    color: var(--text);
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-  }
-
-  .pricing-col-bullets li::before {
-    content: '·';
-    color: var(--coral);
-    font-size: 18px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-
-  .pricing-install-prompt {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .pricing-install-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .pricing-install-code {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text);
-    line-height: 1.6;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .pricing-install-link {
-    font-size: 13px;
-    color: var(--coral);
-    text-decoration: none;
-  }
-
-  .pricing-install-link:hover { text-decoration: underline; }
-
-  .pricing-trust {
-    font-size: 12px;
-    color: var(--muted);
-    font-family: var(--mono);
-    text-align: center;
-    margin-bottom: 12px;
-  }
-
-  .pricing-full-link {
-    display: block;
-    text-align: center;
-    font-size: 14px;
-    color: var(--coral);
-    text-decoration: none;
-    font-weight: 500;
-  }
-
-  .pricing-full-link:hover { text-decoration: underline; }
-
-  /* FAQ */
-  .faq-section h2 {
-    font-family: var(--serif);
-    font-size: clamp(24px, 3.2vw, 40px);
-    font-weight: 400;
-    margin-bottom: 48px;
-  }
-
-  .faq-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--border);
-  }
-
-  .faq-item {
-    padding: 28px 0;
-    border-bottom: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 48px;
-    align-items: start;
-  }
-
-  .faq-item h3 {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.5;
-  }
-
-  .faq-item p {
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.75;
-  }
-
-  /* CTA */
-  .cta-section { text-align: center; }
-
-  .cta-section h2 {
-    font-family: var(--serif);
-    font-size: clamp(28px, 4vw, 52px);
-    font-weight: 400;
-    line-height: 1.12;
-    max-width: 660px;
-    margin: 0 auto 16px;
-  }
-
-  .cta-section h2 em { font-style: italic; color: var(--coral); }
-
-  .cta-sub { color: var(--muted); font-size: 16px; margin-bottom: 40px; max-width: 440px; margin-left: auto; margin-right: auto; }
-
-  .cta-form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
-
-  .cta-form input {
-    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 4px;
     padding: 12px 16px;
-    font-size: 14px;
-    color: #F0EBE3;
-    font-family: var(--sans);
-    width: 200px;
-    outline: none;
-    transition: border-color 0.2s;
   }
 
-  .cta-form input:focus { border-color: var(--coral); }
-  .cta-form input::placeholder { color: var(--muted); }
+  .coming span { color: var(--coral); }
 
-  .cta-fine { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  /* INCIDENT */
+  .incident .section-sub { margin-bottom: 48px; }
+  .inc-list { border-top: 1px solid var(--border); }
 
-  /* FOOTER */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 28px 48px;
+  .inc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+    gap: 32px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .inc-time { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+  .inc-time span { display: block; color: var(--text); font-weight: 500; }
+  .inc-row h3 { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+  .inc-row p { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 600px; margin-bottom: 12px; }
+  .inc-row p:last-child { margin-bottom: 0; }
+
+  /* BEFORE / AFTER */
+  .ba-col { padding: 32px; }
+
+  .ba-label {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
-  footer p { font-size: 12px; color: var(--muted); }
+  .ba-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .ba-label.bad { color: var(--red); }
+  .ba-label.good { color: var(--green); }
 
-  .footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
-  .footer-meta a { color: var(--muted); font-size: 12px; text-decoration: none; transition: color 0.2s; }
-  .footer-meta a:hover { color: var(--text); }
+  .ba-rows { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 14px; font-size: 13px; line-height: 1.5; }
+  .ba-rows > span { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .ba-rows > span:nth-last-child(-n+2) { border-bottom: none; }
+  .ba-rows .ba-t { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .ba-rows .bad { color: var(--red); }
+  .ba-rows .good { color: var(--green); font-weight: 500; }
+
+  /* SECURITY */
+  .security .grid-cards { margin-bottom: 24px; }
+
+  /* TEAM */
+  .team .section-sub { max-width: 660px; margin-bottom: 32px; }
+  .founders { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+  .founder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+  }
+
+  .founder-photo { display: block; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+  .founder-body { flex: 1 1 220px; min-width: 0; }
+  .founder-name { font-family: var(--serif); font-size: 24px; line-height: 1.2; }
+  .founder-role { color: var(--coral); font-family: var(--mono); font-size: 12px; margin: 4px 0 14px; }
+  .founder-bio { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+  .founder-body .label { margin-bottom: 8px; }
+  .founder-social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .social-link:hover { color: var(--coral); border-color: var(--coral); }
+  .social-link img { display: block; flex-shrink: 0; }
+
+  .team-meta { color: var(--subtle); font-family: var(--mono); font-size: 12px; }
+
+  /* PRICING */
+  .pricing .section-sub { margin-bottom: 48px; }
+  .pricing .grid-cards { margin-bottom: 28px; }
+  .plan { display: flex; flex-direction: column; gap: 12px; padding: 32px 28px; }
+  .plan.featured { background: var(--bg); box-shadow: inset 2px 0 0 var(--coral), inset -2px 0 0 var(--coral); }
+  .plan-badge { color: var(--coral); font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .plan-name { font-size: 16px; font-weight: 700; }
+  .plan-price { font-family: var(--serif); font-size: 36px; line-height: 1; }
+  .plan-price span { font-family: var(--sans); color: var(--muted); font-size: 13px; }
+  .plan-note { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+  .plan ul { list-style: none; font-size: 13px; line-height: 2; }
+  .plan li::before { content: '·'; color: var(--coral); margin-right: 6px; }
+  .plan-link { font-size: 13px; padding: 12px 0; margin-top: auto; }
+  .plan .btn-primary, .plan .btn-secondary { text-align: center; margin-top: auto; }
+  .pricing-trust { color: var(--muted); font-family: var(--mono); font-size: 12px; text-align: center; margin-bottom: 6px; }
+  .pricing-full-link { display: block; text-align: center; font-size: 14px; font-weight: 500; padding: 12px 0; }
+
+  /* FIT */
+  .fit-col { background: var(--bg); padding: 32px; }
+  .fit-col .ba-label { margin-bottom: 18px; }
+  .fit-list { display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.6; }
+  .fit-list.no { color: var(--muted); }
+
+  /* FAQ */
+  .faq h2 { margin-bottom: 40px; }
+  .faq-list { border-top: 1px solid var(--border); }
+
+  .faq-item {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 48px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq-item h3 { font-size: 15px; font-weight: 600; line-height: 1.5; }
+  .faq-item p { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 600px; }
+
+  /* CTA */
+  .cta h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.12; max-width: 680px; margin: 0 auto 16px; }
+  .cta-sub { color: var(--muted); font-size: 16px; max-width: 480px; margin: 0 auto 36px; }
+  .cta .btn-row { margin-bottom: 18px; }
+  .cta-fine { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); }
+  .footer-inner { max-width: 1100px; margin: 0 auto; padding: 64px var(--gutter) 28px; }
+  .footer-brand { max-width: 420px; margin-bottom: 44px; }
+  .footer-brand .logo { margin-bottom: 14px; }
+  .footer-brand .logo svg { margin-right: 8px; }
+  .footer-brand p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 14px; }
+  .footer-email { font-family: var(--mono); font-size: 12px; }
+  .footer-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 40px 28px; margin-bottom: 48px; }
+  .footer-cols .label { color: var(--text); margin-bottom: 10px; }
+  .footer-cols a { display: block; color: var(--muted); font-size: 13px; padding: 7px 0; }
+  .footer-cols a:hover { color: var(--text); }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    border-top: 1px solid var(--border);
+    padding-top: 22px;
+  }
+
+  .footer-bottom p { color: var(--subtle); font-family: var(--mono); font-size: 12px; }
+  .yc-badge { display: flex; align-items: center; gap: 7px; color: var(--subtle); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
 
   /* REVEAL */
   .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
@@ -1199,21 +774,22 @@ export const prerender = true;
 
   /* RESPONSIVE */
   @media (max-width: 800px) {
-    nav { padding: 14px 20px; }
     .nav-links { display: none; }
-    section { padding: 60px 20px; }
-    .fears-wrap { padding: 0 20px 60px; }
-    .fears-grid { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: 1fr 1fr; gap: 20px; }
+    .hero { padding-top: 120px; }
+    section { padding-top: 60px; padding-bottom: 60px; }
     .steps::before { display: none; }
-    .security-row { grid-template-columns: 1fr; }
-    .inc-row { grid-template-columns: 1fr; gap: 12px; }
-    .ba-grid { grid-template-columns: 1fr; }
-    .for-you { padding: 60px 20px; }
-    .for-you-item { grid-template-columns: 1fr; gap: 8px; }
-    .coverage-grid { grid-template-columns: 1fr; }
-    .rca-nums { grid-template-columns: repeat(2, 1fr); }
-    footer { flex-direction: column; gap: 10px; text-align: center; }
+  }
+
+  @media (max-width: 760px) {
+    .inc-row, .faq-item { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  /* Let grid columns shrink below their content width on small screens */
+  .grid-cards > *, .proof-customers > *, .proof-launch > *, .mcp-cols > *, .founders > * { min-width: 0; }
+
+  @media (max-width: 480px) {
+    .nav-book { display: none; }
+    .proof-customers, .proof-launch, .mcp-cols, .founders { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -1221,461 +797,631 @@ export const prerender = true;
 
 <!-- NAV -->
 <nav>
-  <a href="/" class="nav-logo">
-    <svg width="22" height="22" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="margin-right:10px;vertical-align:middle;flex-shrink:0;">
+  <a href="/" class="logo">
+    <svg width="22" height="22" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M94.6 6.36L173.3 130L133.56 131.6L75.31 39.84Z" fill="currentColor"/>
       <path d="M18.36 124.43L55.57 69.37L115.79 158.48L95.45 185.58L53.54 124.43H18.36Z" fill="currentColor"/>
     </svg>HyperProbe
   </a>
   <div class="nav-links">
     <a href="#how">Product</a>
-    <a href="/pricing">Pricing</a>
+    <a href="#mcp">MCP</a>
+    <a href="#security">Security</a>
+    <a href="#pricing">Pricing</a>
     <a href="https://docs.hyperprobe.co">Docs</a>
     <a href="https://www.hyperprobe.co/resources/blog/">Blog</a>
   </div>
-  <div style="display:flex;align-items:center;gap:16px;">
+  <div class="nav-actions">
     <a href="https://calendly.com/shailendra-hyperprobe/30min" class="nav-book">BOOK A DEMO</a>
     <a href="https://docs.hyperprobe.co/quickstart" target="_blank" rel="noopener noreferrer" class="nav-cta">TRY NOW</a>
   </div>
 </nav>
 
 <!-- HERO -->
-<div class="hero">
+<header class="hero" id="top">
   <div class="hero-eyebrow">
     <div class="yc-mark">Y</div>
-    Backed by Y Combinator &nbsp;·&nbsp; AI ON-CALL AGENT
+    Backed by Y Combinator &nbsp;·&nbsp; AI on-call agent for production debugging
   </div>
 
   <div class="hero-alert">
-    <div class="alert-dot"></div>
-    <div class="alert-text">
-      <span class="alert-time">02:47 AM &nbsp;·&nbsp; </span>
-      <span class="alert-service">order-service</span>
-      <span class="alert-time"> &nbsp;·&nbsp; </span>
-      <span class="alert-count">847 failures / 10 min</span>
-      <span class="alert-time"> &nbsp;·&nbsp; @priya paged</span>
-    </div>
-    <div class="alert-badge">TRIGGERED</div>
+    <span class="alert-dot"></span>
+    <span class="alert-text">02:47 AM &nbsp;·&nbsp; <span class="alert-service">order-service</span> &nbsp;·&nbsp; <span class="alert-count">847 failures / 10 min</span> &nbsp;·&nbsp; @priya paged</span>
+    <span class="alert-badge">TRIGGERED</span>
   </div>
 
-  <h1>Your engineers<br>didn't join to be<br><em>on call.</em></h1>
+  <h1>The AI on-call agent that debugs production <em>without a redeploy.</em></h1>
 
-  <p class="hero-sub">Every hour they spend in a war room is an hour they're not building. HyperProbe works the incident for them, alert to confirmed root cause before they've opened their laptop.</p>
+  <p class="hero-sub">When an alert fires, HyperProbe reads your logs and traces. Then it places a read-only probe on the failing line of your running service. Your team gets a confirmed root cause in under 10 minutes.</p>
 
   <p class="hero-proof">No code change. No restart.</p>
 
-  <div class="hero-ctas">
-    <a href="https://playground.hyperprobe.co" target="_blank" rel="noopener noreferrer" class="btn-primary"><img src="/live-indicator.svg" alt="" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;">Live Playground</a>
+  <div class="btn-row">
+    <a href="https://playground.hyperprobe.co" target="_blank" rel="noopener noreferrer" class="btn-primary">Live Playground</a>
     <a href="https://calendly.com/shailendra-hyperprobe/30min" class="btn-secondary">BOOK A DEMO</a>
   </div>
 
-  <div class="hero-stack">JavaScript · TypeScript · Java · Kotlin · Python · Ruby &nbsp;·&nbsp; Works with Cursor, Claude Code, Codex, Opencode</div>
+  <p class="hero-meta">JavaScript · TypeScript · Java · Kotlin · Python · Ruby &nbsp;·&nbsp; Works with Cursor, Claude Code, Codex, opencode</p>
+  <p class="hero-meta">Free for 1 service &nbsp;·&nbsp; Set up in 15 minutes</p>
+</header>
 
+<!-- PROOF -->
+<div class="band band-proof" id="proof">
+  <section class="reveal">
+    <span class="eyebrow">Proof</span>
+    <h2>Proven on real production incidents</h2>
+    <p class="section-sub" style="margin-bottom:32px;">Two engineering teams on what HyperProbe found, and what developers said when it launched in public.</p>
 
-</div>
-
-<!-- FEARS -->
-<div class="fears-wrap reveal">
-  <div class="fears-header">
-    <span class="eyebrow">The problem</span>
-    <h2>This is what your team is living with.</h2>
-    <p>If any of these sound familiar, keep reading.</p>
-  </div>
-
-  <div class="fears-grid">
-    <div class="fear-card">
-      <span class="fear-num">01</span>
-      <h3>Your best engineers are on-call. Product roadmap slips.</h3>
-      <p>Incidents don't just break production. They break your roadmap. Your best engineers become your on-call team, every hour spent debugging is an hour not building.</p>
-    </div>
-    <div class="fear-card">
-      <span class="fear-num">02</span>
-      <h3>You "fixed" the incident. You have no idea how.</h3>
-      <p>The hotfix was an educated guess. Nobody confirmed what actually caused it. If the same conditions appear next week, the same incident fires.</p>
-    </div>
-    <div class="fear-card">
-      <span class="fear-num">03</span>
-      <h3>The fix takes 10 minutes. Finding it takes hours.</h3>
-      <p>The incident costs the same every minute it stays open. The fix takes mins. Finding takes hours, because the value that explains failure is never logged.</p>
-    </div>
-  </div>
-</div>
-
-<!-- SOLUTION -->
-<section class="what-it-is section-divider reveal">
-  <span class="eyebrow">The solution</span>
-  <h2>The AI that handles the incident<br>so your engineers don't have to.</h2>
-  <p>HyperProbe makes your coding agents drop a read-only probe on the exact line where the problem happened in prod. It captures data your logs do not have, without redeployment or restarting the service.</p>
-
-  <p class="what-it-is-differentiator">Every other tool reasons hard over data you already have. HyperProbe captures exact evidence.</p>
-
-  <div class="metrics-row">
-    <div class="metric-item">
-      <span class="metric-val">3 to 4 hrs</span>
-      <span class="metric-arrow">→</span>
-      <span class="metric-val after">&lt;10 min</span>
-      <span class="metric-label">Time to root cause</span>
-    </div>
-    <div class="metric-item">
-      <span class="metric-val">3 to 4</span>
-      <span class="metric-arrow">→</span>
-      <span class="metric-val after">0</span>
-      <span class="metric-label">Redeployments per incident</span>
-    </div>
-    <div class="metric-item">
-      <span class="metric-val">2 to 3</span>
-      <span class="metric-arrow">→</span>
-      <span class="metric-val after">0</span>
-      <span class="metric-label">Senior engineers on the investigation</span>
-    </div>
-  </div>
-
-  <div class="testimonials-row">
-    <div class="testimonial-card">
-      <p class="testimonial-quote">"Sync issues used to take us days to reproduce locally. HyperProbe caught the silent data mismatch in production on the first attempt."</p>
-      <div class="testimonial-author">
-        <div class="testimonial-name">Aishwarya Maurya</div>
-        <div class="testimonial-role">Tech Lead, CheQ Digital</div>
+    <div class="proof-customers">
+      <div class="proof-card">
+        <div class="proof-head"><img src="/logos/cheq-digital-white.png" alt="CheQ Digital" height="30" style="height:30px;"><span class="label">Customer</span></div>
+        <div><div class="proof-stat">First attempt</div><div class="proof-stat-note">Caught a silent data mismatch that took days to reproduce locally</div></div>
+        <p class="proof-quote">"Sync issues used to take us days to reproduce locally. HyperProbe caught the silent data mismatch in production on the first attempt."</p>
+        <div class="proof-author"><div class="proof-name">Aishwarya Maurya</div><div class="proof-role">Tech Lead, CheQ Digital</div></div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-head"><img src="/logos/housing-com-white.png" alt="Housing.com" height="22" style="height:22px;"><span class="label">Customer</span></div>
+        <div><div class="proof-stat">Same hour</div><div class="proof-stat-note">Found and fixed a race condition during a peak traffic spike</div></div>
+        <p class="proof-quote">"During peak traffic, our listing service was black-boxing failures. HyperProbe let us inspect the live memory state during the spike. We fixed the race condition in the same hour."</p>
+        <div class="proof-author"><div class="proof-name">Bhagwan Bansal</div><div class="proof-role">SDE, Housing.com</div></div>
       </div>
     </div>
-    <div class="testimonial-card">
-      <p class="testimonial-quote">"During peak traffic, our listing service was black-boxing failures. HyperProbe let us inspect the live memory state during the spike. We fixed the race condition in the same hour."</p>
-      <div class="testimonial-author">
-        <div class="testimonial-name">Bhagwan Bansal</div>
-        <div class="testimonial-role">SDE, Housing.com</div>
+
+    <div class="proof-divider">Public launch, 2026</div>
+
+    <div class="proof-launch">
+      <div class="proof-card launch-card">
+        <div class="launch-head"><img src="/logos/product-hunt-color.png" alt="Product Hunt" height="30"><div class="launch-meta">5 Sep 2026 · 220 upvotes</div></div>
+        <div class="launch-title">#4 Product of the Day</div>
+        <p class="launch-quote">"giving cursor actual prod context instead of making it guess from old logs"</p>
+        <div class="launch-source">Priya K, MePersona · launch comment</div>
+        <a href="https://www.producthunt.com/products/hyperprobe" class="launch-link">Read the launch thread →</a>
+      </div>
+      <div class="proof-card launch-card">
+        <div class="launch-head"><img src="/logos/hacker-news-color.png" alt="Hacker News" height="30"><div class="launch-meta">August 2026</div></div>
+        <div class="launch-title">51 comments on Launch HN</div>
+        <p class="launch-quote">"I like your product and team."</p>
+        <div class="launch-source">bluelightning2k · thread comment</div>
+        <a href="https://news.ycombinator.com/item?id=49185389" class="launch-link">Read the founders' answers on overhead and safety →</a>
+      </div>
+      <div class="proof-card launch-card">
+        <div class="launch-head"><img src="/logos/y-combinator-color.png" alt="" class="yc-logo" width="30" height="30"><div><div class="launch-org">Y Combinator</div><div class="launch-org-note">Backed by Y Combinator</div></div></div>
+        <div class="launch-title">Summer 2026 batch</div>
+        <p class="launch-quote">HyperProbe is part of the Y Combinator Summer 2026 batch.</p>
+        <div class="launch-source">ycombinator.com · company profile</div>
+        <a href="https://www.ycombinator.com/companies/hyperprobe" class="launch-link">View the YC profile →</a>
       </div>
     </div>
+  </section>
+</div>
+
+<!-- PROBLEM -->
+<section class="reveal">
+  <span class="eyebrow">The problem</span>
+  <h2>Why production incidents take hours</h2>
+  <p class="section-sub">The fix is often one line. Finding the cause is the slow part.</p>
+
+  <div class="grid-cards cols-270">
+    <div class="card problem-card">
+      <span class="problem-num">01</span>
+      <h3>Senior engineers leave the roadmap</h3>
+      <p>One incident pulls 2 to 3 senior engineers into the investigation. Every hour they spend there is an hour of product work that does not ship.</p>
+    </div>
+    <div class="card problem-card">
+      <span class="problem-num">02</span>
+      <h3>The hotfix was a guess</h3>
+      <p>Nobody saw the exact values at the moment of failure, so nobody confirmed the cause. The same incident can come back next week for the same reason.</p>
+    </div>
+    <div class="card problem-card">
+      <span class="problem-num">03</span>
+      <h3>The value you need was never logged</h3>
+      <p>The team adds a log line, redeploys, and waits for the failure to happen again. Each cycle takes 30 minutes to 2 hours, and it often takes 2 or 3 cycles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT IS -->
+<section class="what-it-is centered section-divider reveal">
+  <span class="eyebrow">What HyperProbe is</span>
+  <h2 class="h2-lg">An AI on-call agent that captures <em>exact evidence.</em></h2>
+  <p class="what-it-is-lede">HyperProbe is an AI on-call agent for production debugging. Your coding agent places a read-only probe on the exact line where the problem happened. The probe captures the variable values your logs do not have, with no redeploy and no restart.</p>
+  <p class="what-it-is-diff">Every other tool reasons hard over data you already have. HyperProbe captures exact evidence.</p>
+
+  <div class="grid-cards cols-220 metrics">
+    <div class="card metric"><span class="metric-before">3 to 4 hrs</span><span class="metric-arrow">→</span><span class="metric-after">&lt;10 min</span><span class="metric-label">Time to root cause</span></div>
+    <div class="card metric"><span class="metric-before">3 to 4</span><span class="metric-arrow">→</span><span class="metric-after">0</span><span class="metric-label">Redeployments per incident</span></div>
+    <div class="card metric"><span class="metric-before">2 to 3</span><span class="metric-arrow">→</span><span class="metric-after">0</span><span class="metric-label">Senior engineers on the investigation</span></div>
   </div>
 
-  <div class="what-it-is-ctas">
+  <div class="btn-row">
     <a href="https://docs.hyperprobe.co/quickstart" target="_blank" rel="noopener noreferrer" class="btn-primary">TRY NOW</a>
     <a href="https://calendly.com/shailendra-hyperprobe/30min" class="btn-secondary">BOOK A DEMO</a>
   </div>
 </section>
 
 <!-- HOW IT WORKS -->
-<section class="how-it-works section-divider reveal" id="how">
+<section class="how section-divider reveal" id="how">
   <span class="eyebrow">How it works</span>
-  <h2>What happens when an incident fires.</h2>
+  <h2>How HyperProbe works an incident</h2>
 
   <div class="steps">
-    <div class="step">
-      <div class="step-num">01</div>
-      <div class="step-label">Alert</div>
-      <div class="step-desc">Picks up the page from PagerDuty, Datadog, or Slack automatically.</div>
-    </div>
-    <div class="step">
-      <div class="step-num">02</div>
-      <div class="step-label">Plan</div>
-      <div class="step-desc">Reads logs and traces, to automatically locate the file, line with the issue, and plan debugging flow.</div>
-    </div>
-    <div class="step active">
-      <div class="step-num">03</div>
-      <div class="step-label">Probe</div>
-      <div class="step-desc">Logs not enough? Places a read-only virtual breakpoint on the suspect line. No redeploy.</div>
-    </div>
-    <div class="step">
-      <div class="step-num">04</div>
-      <div class="step-label">Capture</div>
-      <div class="step-desc">Breakpoint fires on live traffic. Exact variable state captured at that line.</div>
-    </div>
-    <div class="step">
-      <div class="step-num">05</div>
-      <div class="step-label">Confirm</div>
-      <div class="step-desc">Diagnosis verified against real evidence. Confirmed RCA delivered.</div>
-    </div>
+    <div class="step"><div class="step-num">01</div><div class="step-label">Alert</div><div class="step-desc">Picks up the page from PagerDuty, Datadog, or Slack.</div></div>
+    <div class="step"><div class="step-num">02</div><div class="step-label">Plan</div><div class="step-desc">Reads your logs and traces. Finds the file and line most likely at fault.</div></div>
+    <div class="step active"><div class="step-num">03</div><div class="step-label">Probe</div><div class="step-desc">When the logs do not explain the failure, it places a read-only probe on that line. No redeploy.</div></div>
+    <div class="step"><div class="step-num">04</div><div class="step-label">Capture</div><div class="step-desc">The probe fires on the next live request and captures the exact variable values.</div></div>
+    <div class="step"><div class="step-num">05</div><div class="step-label">Confirm</div><div class="step-desc">Checks the diagnosis against the captured evidence. Delivers a confirmed root cause.</div></div>
   </div>
 
-  <div class="probe-callout" style="max-width:100%;margin-bottom:32px;">
-    <span class="probe-callout-label">What is a probe?</span>
-    <p>A probe is a <strong>read-only, non-blocking snapshot</strong> of the live variable state at a specific line in your running service. It fires on real traffic, captures the exact values at that moment, and disappears after capture. Your service never pauses. Zero user impact.</p>
-  </div>
+  <p class="callout"><strong>What is a probe?</strong> A probe is a read-only virtual breakpoint on one line of running code. It never pauses the request. It copies the local variables, call stack, and heap state at that moment, then clears itself.</p>
+  <p class="callout quiet">An engineer reviews the root cause and commits the fix. HyperProbe does not push code.</p>
 
-  <div class="security-row">
-    <div class="security-item">
-      <h4>Read-only. Always.</h4>
-      <p>The agent captures state. It cannot write memory or execute code. Every probe is logged in an immutable audit trail. Approval-gated until you trust it.</p>
-    </div>
-    <div class="security-item">
-      <h4>Runs inside your infra.</h4>
-      <p>Self-hosted or private VPC. Nothing leaves your environment. PII redacted at the agent before capture. Your security team defines what can be observed.</p>
-    </div>
-    <div class="security-item">
-      <h4>Zero thread pause.</h4>
-      <p>The breakpoint fires asynchronously. Requests complete at full speed. Users experience nothing. Less than 1% overhead at 3,000 RPS.</p>
-    </div>
+  <div class="grid-cards cols-270">
+    <div class="card"><h4><span class="check">✓</span> Read-only by design</h4><p>A probe can read state. It cannot write memory, call functions, or change control flow. Every probe is written to an audit log.</p></div>
+    <div class="card"><h4><span class="check">✓</span> Runs inside your infrastructure</h4><p>Run HyperProbe self-hosted or in a private VPC. PII is redacted inside your service before any captured value leaves it.</p></div>
+    <div class="card"><h4><span class="check">✓</span> No thread pause</h4><p>The probe fires asynchronously and the request completes on its normal path. HyperProbe measured under 1% CPU overhead at 3,000 requests per second, with about 50MB of memory.</p></div>
   </div>
 </section>
 
-<section class="coverage section-divider reveal">
-  <span class="eyebrow">What we cover</span>
-  <h2>Some failures never page you.</h2>
-  <p class="coverage-sub">No exception. No alert. HyperProbe shines even with problems hardest to find.</p>
+<!-- CONNECT YOUR AGENT -->
+<section class="section-divider reveal" id="mcp">
+  <div class="mcp-intro">
+    <span class="eyebrow">Connect your agent</span>
+    <h2 class="h2-lg" style="max-width:760px;">Give this prompt to <em>your coding agent</em></h2>
 
-  <div class="coverage-grid">
-    <div class="coverage-item">
-      <h4>Silent failures</h4>
-      <p>Returns 200 with the wrong body. The trace is green. The value was never logged.</p>
+    <div class="agent-logos">
+      <span class="agent-logo"><img src="/logos/cursor-white.png" alt="Cursor" height="20" style="height:20px;"></span>
+      <span class="agent-logo"><img src="/logos/claude-code-white.png" alt="Claude Code" height="32" style="height:32px;"></span>
+      <span class="agent-logo"><img src="/logos/codex-white.png" alt="Codex" height="22" style="height:22px;"></span>
+      <span class="agent-logo"><img src="/logos/opencode-white.png" alt="opencode" height="17" style="height:17px;"></span>
     </div>
-    <div class="coverage-item">
-      <h4>Exceptions far from cause</h4>
-      <p>Stack trace names line 82. The cause is at line 18, or in a different file.</p>
+
+    <div class="prompt-box">
+      <div class="prompt-text"><span class="t-coral">&gt;</span> Install and integrate the Hyperprobe SDK into my project using <span class="t-coral">https://docs.hyperprobe.co/sdks/ai-agent-installation-prompt.md</span> as your guide.</div>
+      <button type="button" id="copy-prompt" class="btn-copy">Copy prompt</button>
     </div>
-    <div class="coverage-item">
-      <h4>Wrong behaviour, nothing thrown</h4>
-      <p>Exception caught and swallowed. No alert. No error. The business metric just moves.</p>
-    </div>
-    <div class="coverage-item">
-      <h4>Race and duplicate processing</h4>
-      <p>Needs thread state at the exact moment of overlap. Nothing logs that.</p>
-    </div>
-    <div class="coverage-item">
-      <h4>Third-party contract drift</h4>
-      <p>Vendor added a new field or status value. Your parser has no case for it.</p>
-    </div>
-    <div class="coverage-item">
-      <h4>Business metric drops</h4>
-      <p>Payments failing, orders dropping. No exception anywhere in the stack.</p>
-    </div>
+
+    <p class="mcp-note">The agent installs the SDK, wires the entrypoint, turns on source maps, and registers the HyperProbe MCP server. Setup takes about 15 minutes.</p>
+    <p class="mcp-meta">MCP server included on the Free plan &nbsp;·&nbsp; Start in staging, move to production later</p>
   </div>
 
-  <div class="coverage-coming">
-    <span>Shipping this month:</span> &nbsp;Memory leak diagnosis · OOM root cause · CPU spike isolation · Latency spike tracing
-  </div>
-</section>
-
-<!-- INCIDENT: ONE REAL INCIDENT -->
-<section class="incident section-divider reveal" id="incident">
-  <span class="eyebrow">One real incident, start to finish</span>
-  <h2>Alert to root cause. No war rooms.</h2>
-  <p class="incident-sub">Not a feature walkthrough. This is exactly what happens when HyperProbe works an incident on your behalf.</p>
-
-  <div>
-    <div class="inc-row">
-      <div class="inc-time">
-        <span class="inc-timestamp">02:47 AM</span>
-        Alert fires
+  <div class="mcp-cols">
+    <div>
+      <h3>Then ask it about a live bug</h3>
+      <p>The agent places a read-only probe on the running service, waits for it to fire, and reads the captured values in the same chat.</p>
+      <div class="terminal">
+        <span class="t-label">Example prompts</span>
+        <span class="t-coral">&gt;</span> <span class="t-white">Checkout returns 200 but some orders are never saved. Find out why.</span><br>
+        <span class="t-coral">&gt;</span> <span class="t-white">Capture the webhook payload at webhooks.ts:78 for one failing order.</span><br>
+        <span class="t-coral">&gt;</span> <span class="t-white">Renewals fail for a few users only. Probe the billing handler for those users.</span>
       </div>
-      <div class="inc-body">
-        <h3>High error rate on order status. 23% of requests failing.</h3>
-        <p>PagerDuty fires. GET /api/orders/&#123;id&#125;/status is returning 500 for nearly a quarter of requests. 847 failures in the last 10 minutes. No exception in the logs.</p>
+      <div class="link-row">
+        <a href="https://docs.hyperprobe.co/ai-native/mcp-server">MCP setup docs →</a>
+        <a href="https://www.hyperprobe.co/resources/blog/mcp-servers-for-debugging-production">MCP servers for debugging production →</a>
+      </div>
+    </div>
+
+    <div>
+      <h3>Or add the MCP server by hand</h3>
+      <p>Add this block to the project config, not the system-wide one. Restart the agent after.</p>
+      <div class="config">
+        <div class="config-tabs">
+          <button type="button" id="tab-std" class="config-tab" aria-pressed="true">Cursor and others</button>
+          <button type="button" id="tab-oc" class="config-tab" aria-pressed="false">opencode</button>
+          <button type="button" id="copy-config" class="config-tab config-copy">Copy config</button>
+        </div>
+        <div id="cfg-std" class="config-body">
+          <span class="t-label">Cursor, Windsurf, Cline, Claude Desktop · "env" key</span>
+          <div class="config-line"><span class="t-dim">&#123;</span></div>
+          <div class="config-line i1"><span class="t-coral">"mcpServers"</span>: <span class="t-dim">&#123;</span></div>
+          <div class="config-line i2"><span class="t-coral">"hyperprobe"</span>: <span class="t-dim">&#123;</span></div>
+          <div class="config-line i3"><span class="t-white">"command"</span>: <span class="t-green">"npx"</span>,</div>
+          <div class="config-line i3"><span class="t-white">"args"</span>: [<span class="t-green">"-y"</span>, <span class="t-green">"@hyperprobe/mcp-server"</span>],</div>
+          <div class="config-line i3"><span class="t-white">"env"</span>: <span class="t-dim">&#123;</span> <span class="t-white">"BACKEND_URL"</span>: <span class="t-green">"https://app.hyperprobe.co"</span> <span class="t-dim">&#125;</span></div>
+          <div class="config-line i2"><span class="t-dim">&#125;</span></div>
+          <div class="config-line i1"><span class="t-dim">&#125;</span></div>
+          <div class="config-line"><span class="t-dim">&#125;</span></div>
+        </div>
+        <div id="cfg-oc" class="config-body" hidden>
+          <span class="t-label">opencode.json · "environment" key</span>
+          <div class="config-line"><span class="t-dim">&#123;</span></div>
+          <div class="config-line i1"><span class="t-white">"$schema"</span>: <span class="t-green">"https://opencode.ai/config.json"</span>,</div>
+          <div class="config-line i1"><span class="t-coral">"mcp"</span>: <span class="t-dim">&#123;</span></div>
+          <div class="config-line i2"><span class="t-coral">"hyperprobe"</span>: <span class="t-dim">&#123;</span></div>
+          <div class="config-line i3"><span class="t-white">"type"</span>: <span class="t-green">"local"</span>,</div>
+          <div class="config-line i3"><span class="t-white">"command"</span>: [<span class="t-green">"npx"</span>, <span class="t-green">"-y"</span>, <span class="t-green">"@hyperprobe/mcp-server"</span>],</div>
+          <div class="config-line i3"><span class="t-white">"enabled"</span>: <span class="t-white">true</span>,</div>
+          <div class="config-line i3"><span class="t-white">"environment"</span>: <span class="t-dim">&#123;</span> <span class="t-white">"BACKEND_URL"</span>: <span class="t-green">"https://app.hyperprobe.co"</span> <span class="t-dim">&#125;</span></div>
+          <div class="config-line i2"><span class="t-dim">&#125;</span></div>
+          <div class="config-line i1"><span class="t-dim">&#125;</span></div>
+          <div class="config-line"><span class="t-dim">&#125;</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COVERAGE -->
+<section class="coverage section-divider reveal">
+  <span class="eyebrow">What it covers</span>
+  <h2>Failures that never page you</h2>
+  <p class="section-sub">These bugs throw no exception and fire no alert. A probe reads the real value at the line where it goes wrong.</p>
+
+  <div class="grid-cards cols-270">
+    <div class="card"><h4>Silent failures</h4><p>The API returns 200 with the wrong body. The trace is green. The value was never logged.</p></div>
+    <div class="card"><h4>Exceptions far from the cause</h4><p>The stack trace names line 82. The bad value was set at line 18, or in another file.</p></div>
+    <div class="card"><h4>Swallowed exceptions</h4><p>The code catches the error and moves on. No alert fires. A business metric drops.</p></div>
+    <div class="card"><h4>Race conditions and duplicates</h4><p>The bug needs two operations to overlap. A conditional probe captures the state at that moment.</p></div>
+    <div class="card"><h4>Third-party contract drift</h4><p>A vendor adds a new field or status value. Your parser has no case for it.</p></div>
+    <div class="card"><h4>Business metric drops</h4><p>Payments fail or orders drop, with no exception anywhere in the stack.</p></div>
+  </div>
+
+  <div class="coming"><span>Coming next:</span> Memory leak diagnosis · OOM root cause · CPU spike isolation · Latency spike tracing</div>
+</section>
+
+<!-- INCIDENT -->
+<section class="incident section-divider reveal" id="incident">
+  <span class="eyebrow">One incident, start to finish</span>
+  <h2>Alert to root cause in 9 minutes</h2>
+  <p class="section-sub">This is the sequence HyperProbe follows on a payment webhook bug. Nobody joins a war room.</p>
+
+  <div class="inc-list">
+    <div class="inc-row">
+      <div class="inc-time"><span>02:47 AM</span>Alert fires</div>
+      <div>
+        <h3>23% of order status requests are failing</h3>
+        <p>PagerDuty fires. GET /api/orders/&#123;id&#125;/status returns 500 for nearly a quarter of requests. There are 847 failures in 10 minutes and no exception in the logs.</p>
         <div class="terminal">
           <span class="t-label">PagerDuty alert</span>
-          <span class="t-red">HIGH ERROR RATE</span> <span class="t-white">· order-service</span><br>
-          <span class="t-dim">GET /api/orders/&#123;id&#125;/status · 500 · 23% error rate</span><br>
+          <span class="t-red">HIGH ERROR RATE</span> · <span class="t-white">order-service</span><br>
+          GET /api/orders/&#123;id&#125;/status · <span class="t-red">500</span> · 23% error rate<br>
           <span class="t-dim">847 failures / 10 min · threshold exceeded</span>
         </div>
       </div>
     </div>
 
     <div class="inc-row">
-      <div class="inc-time">
-        <span class="inc-timestamp">02:48 AM</span>
-        Scouting
-      </div>
-      <div class="inc-body">
-        <h3>HyperProbe follows the trace chain. Identifies a silent write failure upstream.</h3>
-        <p>HyperProbe reads the distributed traces and follows the failure chain. Order service is healthy. Payment service downstream is returning 404. Payments exist in the payment gateway but are not in the system.</p>
+      <div class="inc-time"><span>02:48 AM</span>Scouting</div>
+      <div>
+        <h3>HyperProbe follows the trace to a silent write failure</h3>
+        <p>The order service is healthy. The payment service downstream returns 404. The payments exist in the payment gateway but not in the system.</p>
         <div class="terminal">
           <span class="t-label">Trace for failing request</span>
-          <span class="t-white">GET /api/orders/&#123;id&#125;/status</span> <span class="t-red">500</span><br>
-          <span class="t-dim">&nbsp;&nbsp;|</span><br>
-          <span class="t-dim">&nbsp;&nbsp;└──</span> <span class="t-white">GET payment-service/api/getPaymentsByOrder/&#123;orderId&#125;</span> <span class="t-red">404</span>
+          GET /api/orders/&#123;id&#125;/status <span class="t-red">500</span><br>
+          &nbsp;&nbsp;└── GET payment-service/api/getPaymentsByOrder/&#123;orderId&#125; <span class="t-red">404</span>
         </div>
-        <p class="inc-note">Payments exist in the payment gateway. Not found in the system. A write failed silently somewhere upstream.</p>
       </div>
     </div>
 
     <div class="inc-row">
-      <div class="inc-time">
-        <span class="inc-timestamp">02:49 AM</span>
-        Probe placed
-      </div>
-      <div class="inc-body">
-        <h3>HyperProbe places a virtual breakpoint on the webhook handler.</h3>
-        <p>HyperProbe identifies payments are recorded when the payment gateway calls a webhook. A virtual breakpoint placed on the webhook handler at /src/api/webhooks.ts line 78. No redeploy. Service keeps running.</p>
+      <div class="inc-time"><span>02:49 AM</span>Probe placed</div>
+      <div>
+        <h3>HyperProbe places a probe on the webhook handler</h3>
+        <p>Payments are recorded when the gateway calls a webhook. HyperProbe places a probe at /src/api/webhooks.ts line 78. The service keeps running.</p>
         <div class="terminal">
           <span class="t-label">Probe activated</span>
-          <span class="t-white">POST /api/webhooks/payments</span><br>
-          <span class="t-dim">file: /src/api/webhooks.ts · line 78</span><br>
+          POST /api/webhooks/payments<br>
+          file: <span class="t-white">/src/api/webhooks.ts</span> · line <span class="t-coral">78</span><br>
           <span class="t-green">Non-blocking · Read-only · No redeploy</span>
         </div>
       </div>
     </div>
 
     <div class="inc-row">
-      <div class="inc-time">
-        <span class="inc-timestamp">02:50 AM</span>
-        Bug found
-      </div>
-      <div class="inc-body">
-        <h3>Snapshot captures live request at the exact moment the webhook fires.</h3>
-        <p>Gateway is sending PENDING. The code has no case for it. Idempotency check marks payment as processed before confirming state. Payment never written to DB. No exception fires.</p>
+      <div class="inc-time"><span>02:50 AM</span>Bug found</div>
+      <div>
+        <h3>The probe captures a live webhook request</h3>
+        <p>The gateway is sending PENDING. The code has no case for it. The idempotency check marks the payment as processed before it checks the state, so the payment is never written to the database.</p>
         <div class="terminal">
-          <span class="t-label">Live snapshot · webhooks.ts:78 · captured 02:50:14 UTC</span>
-          <span class="t-dim">status &nbsp;&nbsp;&nbsp;&nbsp;</span><span class="t-white">= <span class="t-coral">"PENDING"</span></span> <span class="t-dim">← payment gateway sending this, no handler exists</span><br>
-          <span class="t-dim">duplicate &nbsp;</span><span class="t-white">= null</span> <span class="t-dim">← first time seen, passes through</span><br>
-          <span class="t-dim">db.insert &nbsp;</span><span class="t-red">→ never called</span><br>
-          <span class="t-dim">redis.set &nbsp;</span><span class="t-red">→ called anyway, payment locked out permanently</span>
+          <span class="t-label">Live capture · webhooks.ts:78 · 02:50:14 UTC</span>
+          status &nbsp;&nbsp;&nbsp;= <span class="t-coral">"PENDING"</span> <span class="t-dim">← gateway sends this, no handler exists</span><br>
+          duplicate = <span class="t-white">null</span> <span class="t-dim">← first time seen, passes through</span><br>
+          db.insert → <span class="t-red">never called</span><br>
+          redis.set → <span class="t-red">called anyway, payment locked out</span>
         </div>
-        <p class="inc-note">Payment gateway started sending PENDING, a status your code never handled. Idempotency key written before state is checked. Payment marked processed, never recorded.</p>
       </div>
     </div>
 
     <div class="inc-row">
-      <div class="inc-time">
-        <span class="inc-timestamp">02:52 AM</span>
-        Fix suggested
+      <div class="inc-time"><span>02:52 AM</span>Fix suggested</div>
+      <div>
+        <h3>HyperProbe suggests the fix</h3>
+        <p>Handle the PENDING status, and write the idempotency key only after the payment state is confirmed.</p>
       </div>
-      <div class="inc-body">
-        <h3>Root cause confirmed. Fix ready. 5 minutes from alert.</h3>
-        <p class="inc-note">Payment gateway started sending PENDING, a status your code never handled. Idempotency key written before state is checked. Payment marked processed, never recorded.</p>
+    </div>
+
+    <div class="inc-row">
+      <div class="inc-time"><span>02:56 AM</span>Confirmed</div>
+      <div>
+        <h3>Root cause confirmed against the captured values</h3>
+        <p>9 minutes from alert to an evidence-backed diagnosis. The engineer commits the fix at 03:00 AM.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- BEFORE / AFTER -->
-<section class="before-after reveal">
+<section class="section-divider reveal">
   <span class="eyebrow">Before and after</span>
-  <h2>The same incident. Two realities.</h2>
-  <p class="ba-sub">Your best engineers should not be your on-call team. HyperProbe handles the investigation so they can go back to building.</p>
+  <h2>The same incident, two ways</h2>
+  <p class="section-sub">Without a probe, the team adds logs and redeploys until the right value shows up. With a probe, the value is captured on the next request.</p>
 
-  <div class="ba-grid">
-    <div class="ba-col">
-      <div class="ba-col-label before">Without HyperProbe</div>
+  <div class="grid-cards cols-300">
+    <div class="card ba-col">
+      <div class="ba-label bad">Without HyperProbe</div>
       <div class="ba-rows">
-        <div class="ba-row"><div class="ba-t">02:47 AM</div><div class="ba-txt bad">Alert fires. Engineer paged.</div></div>
-        <div class="ba-row"><div class="ba-t">02:50 AM</div><div class="ba-txt muted">Stack trace points to line 82. The variable that caused it was set several frames up, in a different file. No log captures it there.</div></div>
-        <div class="ba-row"><div class="ba-t">03:10 AM</div><div class="ba-txt muted">Frame located. Variable value not visible. Adds a log line to capture it.</div></div>
-        <div class="ba-row"><div class="ba-t">03:40 AM</div><div class="ba-txt muted">CI/CD deploys. 30 minutes gone. Waiting for the condition to reproduce in production.</div></div>
-        <div class="ba-row"><div class="ba-t">04:15 AM</div><div class="ba-txt muted">First log visible. Partial data. Not enough. Another log line. Another 30-minute deploy cycle.</div></div>
-        <div class="ba-row"><div class="ba-t">05:20 AM</div><div class="ba-txt bad">After 2 to 3 redeploy cycles, root cause confirmed. 2 hours 33 minutes.</div></div>
+        <span class="ba-t">02:47 AM</span><span>Alert fires. Engineer paged.</span>
+        <span class="ba-t">02:50 AM</span><span>Logs and traces show a 404 from the payment service. No log shows why the payment was never saved.</span>
+        <span class="ba-t">03:10 AM</span><span>Engineer adds a log line to the webhook handler.</span>
+        <span class="ba-t">03:40 AM</span><span>CI/CD deploys. 30 minutes gone. The team waits for the failure to happen again.</span>
+        <span class="ba-t">04:15 AM</span><span>First log shows partial data. Another log line. Another 30-minute deploy.</span>
+        <span class="ba-t">05:20 AM</span><span class="bad">Root cause confirmed after 2 to 3 redeploys. 2 hours 33 minutes.</span>
       </div>
     </div>
-    <div class="ba-col">
-      <div class="ba-col-label after">With HyperProbe</div>
+    <div class="card ba-col">
+      <div class="ba-label good">With HyperProbe</div>
       <div class="ba-rows">
-        <div class="ba-row"><div class="ba-t">02:47 AM</div><div class="ba-txt good">Alert fires. HyperProbe picks it up.</div></div>
-        <div class="ba-row"><div class="ba-t">02:48 AM</div><div class="ba-txt muted">HyperProbe uses your coding agent to locate the exact frame where the probe should go. All in background.</div></div>
-        <div class="ba-row"><div class="ba-t">02:49 AM</div><div class="ba-txt muted">HyperProbe activates a virtual breakpoint at that exact line. No redeploy.</div></div>
-        <div class="ba-row"><div class="ba-t">02:53 AM</div><div class="ba-txt muted">Breakpoint fires safely at next request. Exact variable value captured. Service keeps running.</div></div>
-        <div class="ba-row"><div class="ba-t">02:56 AM</div><div class="ba-txt good">Root cause confirmed. 9 minutes from alert to evidence-backed diagnosis.</div></div>
-        <div class="ba-row"><div class="ba-t">03:00 AM</div><div class="ba-txt good">Engineer commits the fix.</div></div>
+        <span class="ba-t">02:47 AM</span><span>Alert fires. HyperProbe picks it up.</span>
+        <span class="ba-t">02:48 AM</span><span>HyperProbe reads the traces and finds the line to inspect.</span>
+        <span class="ba-t">02:49 AM</span><span>Probe placed on that line. No redeploy.</span>
+        <span class="ba-t">02:50 AM</span><span>Probe fires on the next request. Exact values captured. Service keeps running.</span>
+        <span class="ba-t">02:56 AM</span><span class="good">Root cause confirmed. 9 minutes from alert.</span>
+        <span class="ba-t">03:00 AM</span><span>Engineer commits the fix.</span>
       </div>
     </div>
   </div>
 </section>
 
+<!-- SECURITY -->
+<section class="security section-divider reveal" id="security">
+  <span class="eyebrow">Security and trust</span>
+  <h2>What your security team will ask</h2>
+  <p class="section-sub">These controls are part of how a probe works. They apply on every plan unless a plan is named.</p>
 
-<!-- PRICING STRIP -->
-<section class="pricing-strip section-divider reveal">
-  <span class="eyebrow">Pricing</span>
-  <h2>Priced per service. Never per engineer.</h2>
-  <p class="pricing-strip-lede">Probes and captures are unlimited on every plan. You should never hit a wall in the middle of an incident.</p>
+  <div class="grid-cards cols-300">
+    <div class="card"><h3>Can a probe change anything?</h3><p>No. A probe can read state. It cannot write memory, call functions, or change control flow.</p></div>
+    <div class="card"><h3>Can a probe run forever?</h3><p>No. Every probe has a time to live, a rate limit, and a hit expiry. It clears itself when any one is reached.</p></div>
+    <div class="card"><h3>What happens to personal data?</h3><p>PII is redacted inside your service before a captured value leaves it. Default redacted keys include password, secret, token, authorization, and cookie.</p></div>
+    <div class="card"><h3>How much data does one capture hold?</h3><p>Captures are capped by default at 3 levels of object depth and 1,024 characters per string. You can change the limits in the SDK config.</p></div>
+    <div class="card"><h3>Where does captured data live?</h3><p>On managed cloud by default. With self-hosted or private VPC, the control plane and the capture store run in your network.</p></div>
+    <div class="card"><h3>Who can place a probe?</h3><p>Professional adds RBAC with Google or GitHub SSO. Enterprise adds approval gates before a probe arms, SAML SSO, and SCIM. Every probe and capture is written to an immutable audit log.</p></div>
+  </div>
 
-  <div class="pricing-cols">
+  <div class="link-row">
+    <a href="https://docs.hyperprobe.co/guides/safety-and-security">Read the safety and security guide →</a>
+    <a href="https://docs.hyperprobe.co/self-hosting">Self-hosting guide →</a>
+    <a href="/data-protection">Data protection →</a>
+  </div>
+</section>
 
-    <div class="pricing-col">
-      <div class="pricing-col-name">Free</div>
-      <div class="pricing-col-price">$0 <span class="price-qualifier">forever</span></div>
-      <div class="pricing-col-note">1 service · managed cloud</div>
-      <p class="pricing-col-desc">Install the SDK and see a real capture the same afternoon.</p>
-      <ul class="pricing-col-bullets">
-        <li>1 service</li>
-        <li>Unlimited probes and captures</li>
-        <li>Installs from a single agent prompt</li>
-      </ul>
-      <div class="pricing-install-prompt">
-        <span class="pricing-install-label">Install with your coding agent</span>
-        <a href="https://docs.hyperprobe.co/sdks/with-ai-agent" class="pricing-install-link">Installation docs →</a>
+<!-- INTEGRATIONS -->
+<section class="section-divider reveal" id="integrations">
+  <span class="eyebrow">Works with your stack</span>
+  <h2>Fits next to tools you run</h2>
+  <p class="section-sub" style="max-width:660px;">HyperProbe does not replace Datadog, Sentry, or your logs. It reads them first and adds a probe only when they do not explain the failure.</p>
+
+  <div class="grid-cards cols-300">
+    <div class="card"><span class="label" style="margin-bottom:12px;">Alerts from</span><div class="chips"><span class="chip">PagerDuty</span><span class="chip">Datadog</span><span class="chip">Slack</span></div></div>
+    <div class="card"><span class="label" style="margin-bottom:12px;">Coding agents, through MCP</span><div class="chips"><span class="chip">Cursor</span><span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">opencode</span></div></div>
+    <div class="card"><span class="label" style="margin-bottom:12px;">Runtimes</span><div class="chips"><span class="chip">Node.js</span><span class="chip">TypeScript</span><span class="chip">Java</span><span class="chip">Kotlin</span><span class="chip">Python</span><span class="chip">Ruby</span></div></div>
+    <div class="card"><span class="label" style="margin-bottom:12px;">Editor</span><div class="chips"><span class="chip">VS Code extension</span></div></div>
+    <div class="card"><span class="label" style="margin-bottom:12px;">Deployment</span><div class="chips"><span class="chip">Managed cloud</span><span class="chip">Self-hosted</span><span class="chip">Private VPC</span></div></div>
+    <div class="card"><span class="label" style="margin-bottom:12px;">Sign-in</span><div class="chips"><span class="chip">Google</span><span class="chip">GitHub</span><span class="chip">SAML</span><span class="chip">SCIM</span></div></div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team section-divider reveal" id="team">
+  <span class="eyebrow">Who builds HyperProbe</span>
+  <h2>Built by engineers who ran production</h2>
+  <p class="section-sub">Both founders spent three years building production SDKs at HyperTest, their earlier API testing company. They started HyperProbe in 2026.</p>
+
+  <div class="founders">
+    <div class="founder">
+      <img src="/founders/shailendra-singh.jpg" alt="Shailendra Singh" class="founder-photo" width="96" height="96" loading="lazy">
+      <div class="founder-body">
+        <div class="founder-name">Shailendra Singh</div>
+        <div class="founder-role">Co-founder and CEO</div>
+        <p class="founder-bio">Ran production systems at scale and led engineering and product teams at a unicorn startup.</p>
+        <span class="label">Before HyperProbe</span>
+        <div class="chips"><span class="chip">Founder, HyperTest</span><span class="chip">Engineering and product lead</span></div>
+        <div class="founder-social">
+          <a href="https://www.linkedin.com/in/shailendra-singh-shekhawat" aria-label="Shailendra Singh on LinkedIn" class="social-link"><img src="/icons/linkedin-white.svg" alt="" aria-hidden="true" width="16" height="16">LinkedIn</a>
+          <a href="https://x.com/Shailendra_ht" aria-label="Shailendra Singh on X" class="social-link"><img src="/icons/x-white.svg" alt="" aria-hidden="true" width="15" height="14">X</a>
+        </div>
       </div>
     </div>
+    <div class="founder">
+      <img src="/founders/karan-raina.jpg" alt="Karan Raina" class="founder-photo" width="96" height="96" loading="lazy">
+      <div class="founder-body">
+        <div class="founder-name">Karan Raina</div>
+        <div class="founder-role">Co-founder and CTO</div>
+        <p class="founder-bio">Was a senior architect at a SaaS company before building the HyperTest SDKs as CTO.</p>
+        <span class="label">Before HyperProbe</span>
+        <div class="chips"><span class="chip">Co-founder and CTO, HyperTest</span><span class="chip">Senior architect</span></div>
+        <div class="founder-social">
+          <a href="https://www.linkedin.com/in/karanraina/" aria-label="Karan Raina on LinkedIn" class="social-link"><img src="/icons/linkedin-white.svg" alt="" aria-hidden="true" width="16" height="16">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <div class="pricing-col pricing-col-featured">
-      <div class="pricing-col-badge">Most teams</div>
-      <div class="pricing-col-name">Professional</div>
-      <div class="pricing-col-price">$99 <span class="price-qualifier">per service per month</span></div>
-      <div class="pricing-col-note">$79 billed annually · 3 service minimum</div>
-      <p class="pricing-col-desc">For teams running real production traffic who want the whole stack instrumented, not one service.</p>
-      <ul class="pricing-col-bullets">
+  <p class="team-meta">HyperProbe, from HyperTest Inc. &nbsp;·&nbsp; Team of 8 &nbsp;·&nbsp; San Francisco and Gurugram &nbsp;·&nbsp; <a href="mailto:connect@hyperprobe.co">connect@hyperprobe.co</a></p>
+</section>
+
+<!-- PRICING -->
+<section class="pricing section-divider reveal" id="pricing">
+  <span class="eyebrow">Pricing</span>
+  <h2>Priced per service. Never per engineer.</h2>
+  <p class="section-sub">Probes and captures are unlimited on every plan. You will not hit a limit in the middle of an incident.</p>
+
+  <div class="grid-cards cols-280">
+    <div class="card plan">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">$0 <span>forever</span></div>
+      <div class="plan-note">1 service · managed cloud</div>
+      <p>Install the SDK and see a real capture the same afternoon.</p>
+      <ul>
+        <li>1 service</li>
+        <li>Unlimited probes and captures</li>
+        <li>MCP server for coding agents</li>
+        <li>7-day capture history</li>
+      </ul>
+      <a href="https://docs.hyperprobe.co/sdks/with-ai-agent" class="plan-link">Install with your coding agent →</a>
+    </div>
+    <div class="card plan featured">
+      <div class="plan-badge">Most teams</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price">$99 <span>per service per month</span></div>
+      <div class="plan-note">$79 billed annually · 3 service minimum</div>
+      <p>For teams with real production traffic that want every service covered.</p>
+      <ul>
         <li>Unlimited services</li>
         <li>30-day capture history</li>
-        <li>Shared workspace and saved probes</li>
+        <li>RBAC with Google or GitHub SSO</li>
+        <li>Shared Slack channel for support</li>
       </ul>
-      <a href="https://docs.hyperprobe.co/quickstart" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:inline-block;margin-top:auto;">TRY NOW</a>
+      <a href="https://docs.hyperprobe.co/quickstart" target="_blank" rel="noopener noreferrer" class="btn-primary">TRY NOW</a>
     </div>
-
-    <div class="pricing-col">
-      <div class="pricing-col-name">Enterprise</div>
-      <div class="pricing-col-price">Custom</div>
-      <div class="pricing-col-note">Annual contract · volume pricing</div>
-      <p class="pricing-col-desc">For teams whose security review has to sign off before anything touches production.</p>
-      <ul class="pricing-col-bullets">
+    <div class="card plan">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price">Custom</div>
+      <div class="plan-note">Annual contract · volume pricing</div>
+      <p>For teams whose security review must sign off before anything runs in production.</p>
+      <ul>
         <li>Self-hosted or private VPC</li>
-        <li>RBAC and approval gates</li>
+        <li>Approval gates before a probe arms</li>
         <li>Custom PII redaction rules</li>
+        <li>SAML SSO and SCIM</li>
       </ul>
-      <a href="https://calendly.com/shailendra-hyperprobe/30min" class="btn-secondary" style="display:inline-block;margin-top:auto;">BOOK A DEMO</a>
+      <a href="https://calendly.com/shailendra-hyperprobe/30min" class="btn-secondary">BOOK A DEMO</a>
     </div>
-
   </div>
 
   <p class="pricing-trust">First incident we work with you is free · Cancel any month · No seat counts · No host counts · No capture limits</p>
   <a href="/pricing" class="pricing-full-link">See full pricing and what is in each plan →</a>
 </section>
-<!-- FOR YOU IF -->
-<div class="for-you reveal">
-  <div class="for-you-inner">
-    <span class="eyebrow">This is built for you if</span>
-    <h2>You recognise any of these.</h2>
-    <p class="for-you-sub">If you don't, we're probably not the right fit yet. If you do, let's talk.</p>
 
-    <div class="for-you-list">
-      <div class="for-you-item">
-        <h3>When did you last spend 2-3 hours in a war room for something that turned out to be a one-line fix?</h3>
-        <p>If you have a specific memory of that night, HyperProbe is built for you. The data you needed was never in the logs. You grepped, guessed, redeployed, and hoped. It does not have to work that way.</p>
+<!-- FIT CHECK -->
+<div class="band">
+  <section class="reveal">
+    <span class="eyebrow">Fit check</span>
+    <h2>Where HyperProbe fits and where not</h2>
+    <p class="section-sub">Check this list before you install. It saves both sides a call.</p>
+
+    <div class="grid-cards cols-300">
+      <div class="fit-col">
+        <div class="ba-label good">Good fit</div>
+        <div class="fit-list">
+          <div>Backend services in Node.js, TypeScript, Java, Kotlin, Python, or Ruby.</div>
+          <div>Bugs that only happen in production and do not reproduce locally.</div>
+          <div>Incidents where logs and traces do not show the cause.</div>
+          <div>Teams that already use a coding agent every day.</div>
+          <div>Teams where engineers cannot hold SSH access to production.</div>
+        </div>
       </div>
-      <div class="for-you-item">
-        <h3>Your best engineers are your on-call team, not your product team.</h3>
-        <p>When prod breaks, your most expensive hire gets paged to do work a machine should do. Every night on-call is a night they resent. And your best people have options.</p>
-      </div>
-      <div class="for-you-item">
-        <h3>The same incident will happen again. Because nothing confirmed why it happened the first time.</h3>
-        <p>Without the exact variable state at the moment of failure, every fix is a guess. Guesses hold until they don't. HyperProbe confirms root cause so the fix is final, not deferred.</p>
+      <div class="fit-col">
+        <div class="ba-label bad">Not a fit today</div>
+        <div class="fit-list no">
+          <div>Services written in Go or running on Bun. Go support is planned.</div>
+          <div>Network and attack problems, such as DDoS or credential stuffing.</div>
+          <div>DNS or load balancer misconfiguration.</div>
+          <div>A one-time incident that already ended. A probe cannot look back in time.</div>
+          <div>Continuous monitoring. HyperProbe works next to your observability tool.</div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 </div>
 
-<!-- CTA -->
-<section class="cta-section section-divider reveal" id="cta">
-  <span class="eyebrow">Start the POC</span>
-  <h2>Let us work one <em>real incident</em><br>from your stack.</h2>
-  <p class="cta-sub">30 minutes. Your service. Your incident. You'll see a confirmed root cause before the call ends — or there's nothing more to discuss.</p>
+<!-- FAQ -->
+<section class="faq reveal" id="faq">
+  <span class="eyebrow">FAQ</span>
+  <h2>Questions teams ask before installing</h2>
 
-  <div class="cta-form">
+  <div class="faq-list">
+    {faqs.map(({ q, a }) => (
+      <div class="faq-item"><h3>{q}</h3><p>{a}</p></div>
+    ))}
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta centered section-divider reveal" id="cta">
+  <span class="eyebrow">Start with one incident</span>
+  <h2>Let us work one <em>real incident</em> from your stack.</h2>
+  <p class="cta-sub">30 minutes. Your service. Your incident. You will see a confirmed root cause before the call ends, or there is nothing more to discuss.</p>
+
+  <div class="btn-row">
     <a href="https://docs.hyperprobe.co/quickstart" target="_blank" rel="noopener noreferrer" class="btn-primary">TRY NOW</a>
     <a href="https://calendly.com/shailendra-hyperprobe/30min" class="btn-secondary">BOOK A DEMO</a>
   </div>
 
-  <p class="cta-fine">JavaScript · TypeScript · Java · Kotlin · Python · Ruby &nbsp;·&nbsp; Runs in your own infra &nbsp;·&nbsp; Up in 15 minutes</p>
+  <p class="cta-fine">JavaScript · TypeScript · Java · Kotlin · Python · Ruby &nbsp;·&nbsp; Runs in your own infra &nbsp;·&nbsp; Set up in 15 minutes</p>
 </section>
 
 <!-- FOOTER -->
 <footer>
-  <a href="#" class="nav-logo" style="text-decoration:none;">
-    <svg width="20" height="20" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="margin-right:8px;vertical-align:middle;flex-shrink:0;">
-      <path d="M94.6 6.36L173.3 130L133.56 131.6L75.31 39.84Z" fill="currentColor"/>
-      <path d="M18.36 124.43L55.57 69.37L115.79 158.48L95.45 185.58L53.54 124.43H18.36Z" fill="currentColor"/>
-    </svg>Hyper<span>Probe</span>
-  </a>
-  <div class="footer-meta">
-    <p>© 2026 HyperProbe · YC S26 · hyperprobe.co</p>
-    <a href="/privacy-policy">Privacy Policy</a>
-    <a href="/data-protection">Data Protection</a>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#top" class="logo">
+        <svg width="20" height="20" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M94.6 6.36L173.3 130L133.56 131.6L75.31 39.84Z" fill="currentColor"/>
+          <path d="M18.36 124.43L55.57 69.37L115.79 158.48L95.45 185.58L53.54 124.43H18.36Z" fill="currentColor"/>
+        </svg>HyperProbe
+      </a>
+      <p>HyperProbe is an AI on-call agent for production debugging. It places read-only probes on running code and confirms the root cause without a redeploy.</p>
+      <a href="mailto:connect@hyperprobe.co" class="footer-email">connect@hyperprobe.co</a>
+    </div>
+
+    <div class="footer-cols">
+      <div>
+        <span class="label">Product</span>
+        <a href="#how">How it works</a>
+        <a href="#mcp">MCP server</a>
+        <a href="#security">Security</a>
+        <a href="#integrations">Integrations</a>
+        <a href="/pricing">Pricing</a>
+        <a href="https://playground.hyperprobe.co" target="_blank" rel="noopener noreferrer">Live playground</a>
+        <a href="https://docs.hyperprobe.co">Documentation</a>
+      </div>
+      <div>
+        <span class="label">Use cases</span>
+        <a href="https://www.hyperprobe.co/resources/root-cause-analysis">Root cause analysis</a>
+      </div>
+      <div>
+        <span class="label">Languages</span>
+        <a href="https://docs.hyperprobe.co/sdks/node">Node.js and TypeScript</a>
+        <a href="https://docs.hyperprobe.co/sdks/java">Java</a>
+        <a href="https://docs.hyperprobe.co/sdks/kotlin">Kotlin</a>
+        <a href="https://docs.hyperprobe.co/sdks/python">Python</a>
+        <a href="https://docs.hyperprobe.co/sdks/ruby">Ruby</a>
+      </div>
+      <div>
+        <span class="label">Learn</span>
+        <a href="https://www.hyperprobe.co/resources/blog/">Blog</a>
+        <a href="https://www.hyperprobe.co/resources/blog/what-is-an-ai-sre">What is an AI SRE</a>
+        <a href="https://www.hyperprobe.co/resources/blog/best-ai-sre-tools">Best AI SRE tools</a>
+        <a href="https://www.hyperprobe.co/resources/blog/root-cause-analysis-tools">Root cause analysis tools</a>
+        <a href="https://www.hyperprobe.co/resources/blog/what-is-dynamic-instrumentation">What is dynamic instrumentation</a>
+        <a href="https://www.hyperprobe.co/resources/blog/reduce-mttr-backend-service">How to reduce MTTR</a>
+        <a href="https://www.hyperprobe.co/resources/blog/is-it-safe-to-debug-in-production">Is it safe to debug in production</a>
+      </div>
+      <div>
+        <span class="label">Company</span>
+        <a href="#team">Founders</a>
+        <a href="https://www.ycombinator.com/companies/hyperprobe">Y Combinator profile</a>
+        <a href="https://www.producthunt.com/products/hyperprobe">Product Hunt</a>
+        <a href="https://calendly.com/shailendra-hyperprobe/30min">Book a demo</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/data-protection">Data Protection</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 HyperProbe · HyperTest Inc. · YC S26 · hyperprobe.co</p>
+      <div class="yc-badge"><div class="yc-mark">Y</div>Backed by Y Combinator</div>
+    </div>
   </div>
-  <div class="yc-badge"><div class="yc-mark">Y</div> Backed by Y Combinator</div>
 </footer>
 
 <script is:inline>
@@ -1684,6 +1430,35 @@ export const prerender = true;
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
   }, { threshold: 0.05 });
   reveals.forEach(el => obs.observe(el));
+
+  (function () {
+    var PROMPT = 'Install and integrate the Hyperprobe SDK into my project using https://docs.hyperprobe.co/sdks/ai-agent-installation-prompt.md as your guide.';
+    var CFG = {
+      std: JSON.stringify({ mcpServers: { hyperprobe: { command: 'npx', args: ['-y', '@hyperprobe/mcp-server'], env: { BACKEND_URL: 'https://app.hyperprobe.co' } } } }, null, 2),
+      oc: JSON.stringify({ $schema: 'https://opencode.ai/config.json', mcp: { hyperprobe: { type: 'local', command: ['npx', '-y', '@hyperprobe/mcp-server'], enabled: true, environment: { BACKEND_URL: 'https://app.hyperprobe.co' } } } }, null, 2)
+    };
+    var tab = 'std';
+
+    function copy(btn, text, idle) {
+      var done = function (label) { btn.textContent = label; setTimeout(function () { btn.textContent = idle; }, 1800); };
+      try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select and copy'); }); }
+      catch (e) { done('Select and copy'); }
+    }
+
+    function pick(next) {
+      tab = next;
+      [['std', 'tab-std', 'cfg-std'], ['oc', 'tab-oc', 'cfg-oc']].forEach(function (t) {
+        var on = t[0] === next;
+        document.getElementById(t[1]).setAttribute('aria-pressed', on ? 'true' : 'false');
+        document.getElementById(t[2]).hidden = !on;
+      });
+    }
+
+    document.getElementById('copy-prompt').addEventListener('click', function () { copy(this, PROMPT, 'Copy prompt'); });
+    document.getElementById('copy-config').addEventListener('click', function () { copy(this, CFG[tab], 'Copy config'); });
+    document.getElementById('tab-std').addEventListener('click', function () { pick('std'); });
+    document.getElementById('tab-oc').addEventListener('click', function () { pick('oc'); });
+  })();
 </script>
 </body>
 </html>
