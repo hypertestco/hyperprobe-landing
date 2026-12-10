@@ -366,7 +366,7 @@ const faqSchema = {
   }
 
   /* PROOF */
-  .proof-customers { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .proof-customers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 40px; }
   .proof-launch { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
   .proof-card {
@@ -380,8 +380,11 @@ const faqSchema = {
   }
 
   .proof-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-  .proof-head img { display: block; width: auto; }
-  .proof-stat { font-family: var(--serif); color: var(--coral); font-size: 40px; line-height: 1.05; margin-bottom: 8px; }
+  .proof-head > img { display: block; width: auto; }
+  .proof-company { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
+  .proof-photo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+  .proof-stat-before { font-family: var(--serif); color: var(--muted); font-size: 22px; line-height: 1.2; text-decoration: line-through 2px rgba(232,104,58,0.65); margin-bottom: 2px; }
+  .proof-stat { font-family: var(--serif); color: var(--coral); font-size: 34px; line-height: 1.1; margin-bottom: 8px; }
   .proof-stat-note { color: var(--muted); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
   .proof-quote { font-size: 15px; font-style: italic; line-height: 1.75; border-top: 1px solid var(--border); padding-top: 20px; }
   .proof-author { margin-top: auto; }
@@ -830,11 +833,11 @@ const faqSchema = {
     <span class="alert-badge">TRIGGERED</span>
   </div>
 
-  <h1>The AI on-call agent that debugs production <em>without a redeploy.</em></h1>
+  <h1>Your engineers didn't join to be <em>on call.</em></h1>
 
-  <p class="hero-sub">When an alert fires, HyperProbe reads your logs and traces. Then it places a read-only probe on the failing line of your running service. Your team gets a confirmed root cause in under 10 minutes.</p>
+  <p class="hero-sub">HyperProbe answers every alert on its own, day or night, and finds out what broke and why. It gets the proof from your live app, so your engineers only have to review the fix.</p>
 
-  <p class="hero-proof">No code change. No restart.</p>
+  <p class="hero-proof">Read-only &nbsp;·&nbsp; Remembers past investigations &nbsp;·&nbsp; No redeploy</p>
 
   <div class="btn-row">
     <a href="https://playground.hyperprobe.co" target="_blank" rel="noopener noreferrer" class="btn-primary">Live Playground</a>
@@ -850,14 +853,20 @@ const faqSchema = {
   <section class="reveal">
     <span class="eyebrow">Proof</span>
     <h2>Proven on real production incidents</h2>
-    <p class="section-sub" style="margin-bottom:32px;">Two engineering teams on what HyperProbe found, and what developers said when it launched in public.</p>
+    <p class="section-sub" style="margin-bottom:32px;">Three engineering teams on what HyperProbe found, and what developers said when it launched in public.</p>
 
     <div class="proof-customers">
       <div class="proof-card">
-        <div class="proof-head"><img src="/logos/cheq-digital-white.png" alt="CheQ Digital" height="30" style="height:30px;"><span class="label">Customer</span></div>
-        <div><div class="proof-stat">First attempt</div><div class="proof-stat-note">Caught a silent data mismatch that took days to reproduce locally</div></div>
-        <p class="proof-quote">"Sync issues used to take us days to reproduce locally. HyperProbe caught the silent data mismatch in production on the first attempt."</p>
-        <div class="proof-author"><div class="proof-name">Aishwarya Maurya</div><div class="proof-role">Tech Lead, CheQ Digital</div></div>
+        <div class="proof-head"><div class="proof-company"><img src="/customers/dhanush-rambhatla.jpg" alt="Dhanush Rambhatla" width="40" height="40" class="proof-photo"><span>Audora</span></div><span class="label">Customer</span></div>
+        <div><div class="proof-stat-before">4 to 5 hrs</div><div class="proof-stat">20 to 30 min</div><div class="proof-stat-note">Time to trace the cause of an issue</div></div>
+        <p class="proof-quote">"It took me almost 4 or 5 hours to trace the issue... With HyperProbe, it got that down to about 20 to 30 minutes."</p>
+        <div class="proof-author"><div class="proof-name">Dhanush Rambhatla</div><div class="proof-role">Founder, Audora</div></div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-head"><div class="proof-company"><img src="/customers/prashant-patel.jpg" alt="Prashant Patel" width="40" height="40" class="proof-photo"><span>OpenRelay</span></div><span class="label">Customer</span></div>
+        <div><div class="proof-stat">A few minutes</div><div class="proof-stat-note">Longest incident in 3 months of use</div></div>
+        <p class="proof-quote">"I've trusted the HyperProbe agent to page us a fix for every issue in the last 3 months. It never lets an incident last more than a few minutes."</p>
+        <div class="proof-author"><div class="proof-name">Prashant Patel</div><div class="proof-role">OpenRelay</div></div>
       </div>
       <div class="proof-card">
         <div class="proof-head"><img src="/logos/housing-com-white.png" alt="Housing.com" height="22" style="height:22px;"><span class="label">Customer</span></div>
